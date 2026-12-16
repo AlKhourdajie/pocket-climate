@@ -8,6 +8,7 @@ authors:
 version: 1.0.0
 date-released: 2026-12-16
 license: MIT
+doi: 10.5281/zenodo.25289487
 repository-code: https://github.com/AlKhourdajie/pocket-climate
 abstract: >-
   Two cards for the Home Screen of the iPhone and iPad on the state of the climate. Climate Daily shows the change in heat, water,

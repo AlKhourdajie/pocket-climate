@@ -45,5 +45,6 @@ The explanations on Climate Daily also draw on IPCC (2021), *Climate Change 2021
 - [Scriptable](https://scriptable.app) by Simon B. Støvring, the app that runs the Scriptable edition. Its symbols are Apple's SF Symbols.
 - [Claude](https://claude.com) by Anthropic, with which the code was written. The Claude edition shows [Phosphor Icons](https://phosphoricons.com) (MIT licence).
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson (SIL Open Font License), the font of the pictures.
+- [Zenodo](https://zenodo.org) by CERN, which keeps a copy of each release and gives it a DOI.
 
 Is a credit missing or wrong? Please open an [issue](https://github.com/AlKhourdajie/pocket-climate/issues).

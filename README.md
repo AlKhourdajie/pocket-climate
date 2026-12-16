@@ -1,6 +1,7 @@
 # Pocket Climate
 
 [![Data](https://github.com/AlKhourdajie/pocket-climate/actions/workflows/data.yml/badge.svg)](https://github.com/AlKhourdajie/pocket-climate/actions/workflows/data.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25289487.svg)](https://doi.org/10.5281/zenodo.25289487)
 
 Two free cards on the state of the climate, for the Home Screen of the iPhone and iPad.
 
@@ -145,6 +146,6 @@ The idea of a compact daily view of the climate builds on the [Climate Dashboard
 
 ## Licence and citation
 
-Design, code and texts © 2026 Alaa Al Khourdajie, under the [MIT licence](LICENSE). The data stay under the terms of their providers. To cite this repository, use **Cite this repository** at the side of the GitHub page or [CITATION.cff](CITATION.cff).
+Design, code and texts © 2026 Alaa Al Khourdajie, under the [MIT licence](LICENSE). The data stay under the terms of their providers. To cite this repository, use **Cite this repository** at the side of the GitHub page, [CITATION.cff](CITATION.cff) or the DOI [10.5281/zenodo.25289487](https://doi.org/10.5281/zenodo.25289487), which stands for all versions.
 
 This is a personal project. Views and errors are the author's own. Corrections and ideas are welcome as [issues](https://github.com/AlKhourdajie/pocket-climate/issues).
