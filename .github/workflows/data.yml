@@ -1,0 +1,41 @@
+# Reads the sources twice a day and saves the two data files when a number has changed.
+name: Data
+
+on:
+  schedule:
+    - cron: "41 6,16 * * *"   # UTC. ECMWF adds a day before 5:00, NOAA and NSIDC add theirs in the afternoon
+  workflow_dispatch:          # the button "Run workflow" on the Actions page
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Test the script
+        run: python -m unittest discover -s tests
+
+      - name: Read the sources
+        id: read
+        run: python scripts/build_data.py
+
+      - name: Save the numbers
+        if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}   # also when a source is late: the others go on
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Data of $(date -u +%F)"
+          git pull --rebase
+          git push

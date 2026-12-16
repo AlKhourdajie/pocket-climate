@@ -1,0 +1,28 @@
+{
+ "name": "Climate Daily",
+ "prompt": "Climate Daily shows the state of the climate system: the latest daily global air temperature above 1850-1900 as the headline, the last 12 months as a line over the record of all earlier years, the limits of 1.5 and 2 °C, and the highest and lowest day of the year. A table gives heat, water, ice and gases, each with the end of its period, the change of the last ten full years against the ten before, and the change since 1850-1900, with the first year in brackets where a record is shorter. CO2 since 2020 stands beside the IPCC AR6 C1 illustrative mitigation pathways. Behind the i: how to read the card, what each quantity means, and how each number is made. The title stands at the top and © Alaa Al Khourdajie at the foot in a small font. It reads one data file, which is updated daily. Design and code: Alaa Al Khourdajie, github.com/AlKhourdajie/pocket-climate, MIT licence.",
+ "look": {
+  "level": 2,
+  "style": "Petrol journal",
+  "idea": "How far each part of the climate has moved",
+  "hero": "the latest daily global temperature against 1850-1900 in rust red, with the last 12 months as a line over the record of all earlier years",
+  "verdict": "record or not",
+  "archetype": "chart",
+  "palette": "deep petrol, ivory ink, rust red for the year, coral for warming, aqua for the opposite, gold for the 1.5 degree line, ivory for the 2 degree line",
+  "type": "default, title 17, hero 34, tabular figures, table and foot at 11"
+ },
+ "hosts": [
+  "raw.githubusercontent.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "updated daily",
+   "minutes": 360
+  }
+ ]
+}

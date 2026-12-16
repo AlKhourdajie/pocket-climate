@@ -1,0 +1,28 @@
+{
+ "name": "ENSO Story",
+ "prompt": "ENSO Story tells El Niño and La Niña step by step. The panels follow the process from the trade winds to the warm water below, the sea surface in Niño 3.4, the rain clouds, the pressure and the global temperature, on one time axis of 28 months. The headline is NOAA's relative Niño 3.4 index, and NOAA's outlook goes on from it. Every value is a three-month mean. The grey range shows the three strongest earlier events of the same kind, El Niños in an El Niño and La Niñas in a La Niña. Behind the i: how to read the card, what each step means, the methods, and the numbers beside those of the strongest events. The title stands at the top and © Alaa Al Khourdajie at the foot in a small font. It reads one data file, which is updated daily. Design and code: Alaa Al Khourdajie, github.com/AlKhourdajie/pocket-climate, MIT licence.",
+ "look": {
+  "level": 2,
+  "style": "Strip recorder",
+  "idea": "Which steps of El Niño or La Niña are on now",
+  "hero": "NOAA's relative Niño 3.4 of the last three months, over six traces on one time axis that a line of dots joins in the order of the process",
+  "verdict": "El Niño, La Niña or neutral",
+  "archetype": "chart",
+  "palette": "deep petrol, ivory ink, rust red for the El Niño side, aqua for the La Niña side, grey for the earlier events",
+  "type": "default, title 17, hero 34, words 13 and 15, tabular figures, foot at 11"
+ },
+ "hosts": [
+  "raw.githubusercontent.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "updated daily",
+   "minutes": 360
+  }
+ ]
+}
