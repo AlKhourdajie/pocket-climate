@@ -467,7 +467,7 @@ const meaning = (large) => [
 ];
 const methods = (large, D) => [
   ["Air", "ERA5, ECMWF and C3S" + (D.air ? ", to " + sayEnd(D.air.end) + " " + D.air.end.slice(0, 4) : ""), true],
-  ["Line and record", "ERA5, ECMWF and C3S, final days only", true],
+  ["Line and record", "ERA5, ECMWF and C3S, latest day preliminary", true],
   [
     "Human-caused",
     "IGCC" +

@@ -10,7 +10,7 @@ Two free cards on the state of the climate, for the Home Screen of the iPhone an
 Both update every day from the data of ECMWF and the Copernicus Climate Change Service, NOAA, NSIDC, the Indicators of Global Climate Change and other providers. [CREDITS.md](CREDITS.md) names every source and [METHODS.md](METHODS.md) describes every number.
 
 <p align="center">
-  <img src="pictures/climate-daily-extra-large.png" width="338" alt="Climate Daily in the extra large size, 13 December 2026: global air temperature 1.74 °C above 1850–1900, a record for the date, with the last 12 months as a line and a table of heat, water, ice and gases">
+  <img src="pictures/climate-daily-extra-large.png" width="338" alt="Climate Daily in the extra large size, 14 December 2026: global air temperature 1.70 °C above 1850–1900, a record for the date, with the last 12 months as a line and a table of heat, water, ice and gases">
   &nbsp;
   <img src="pictures/enso-story-extra-large.png" width="338" alt="ENSO Story in the extra large size, September to November 2026: a very strong El Niño at plus 2.2 °C, with the wind and sea surface along the equator and six steps from the trade winds to the globe">
 </p>

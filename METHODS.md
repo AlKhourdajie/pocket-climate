@@ -29,7 +29,7 @@
 | CO₂ | Global daily trend with the season removed, less the mean of 1850–1900 | NOAA GML, IGCC |
 | Methane | Global annual mean, less the mean of 1850–1900 | IGCC |
 
-**Daily temperature.** ECMWF publishes each day's difference from 1991–2020 and an estimated offset between 1991–2020 and 1850–1900. The card shows their sum, as given in ECMWF's file. It uses final days only, so the headline is about three days old. 29 February is compared with 28 February. "Days over 2°" counts the days of the calendar year at 2 °C or more.
+**Daily temperature.** ECMWF publishes each day's difference from 1991–2020 and an estimated offset between 1991–2020 and 1850–1900. The card shows their sum, as given in ECMWF's file. The latest day is about two days old. Its value is preliminary, because ECMWF takes the last two hours of the day from short-term forecasts, and it changes slightly a day later. 29 February is compared with 28 February. "Days over 2°" counts the days of the calendar year at 2 °C or more.
 
 **The lines at 1.5 and 2 °C** mark the temperature limits of the Paris Agreement. These limits refer to long-term averages. IPCC AR6 uses means of 20 years. The lines help to place a single day or year, which also carries natural variability.
 

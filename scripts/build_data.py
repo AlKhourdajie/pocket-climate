@@ -198,8 +198,9 @@ def block(text, title):
 
 # CLIMATE DAILY -------------------------------------------------------------------------------------------------
 def air_daily(text):
-    """The last 365 days above 1850-1900, the record of all earlier years for each date, and the year so far."""
-    days = {date.fromisoformat(r["date"]): float(r["anom_1850_1900"]) for r in table(text) if r["status"] == "FINAL"}
+    """The last 365 days above 1850-1900, the record of all earlier years for each date, and the year so far.
+    The latest day is preliminary: ECMWF takes its last two hours from forecasts and gives the final value a day later."""
+    days = {date.fromisoformat(r["date"]): float(r["anom_1850_1900"]) for r in table(text) if r["status"] in ("FINAL", "PRELIMINARY")}
     last = max(days)
     window = [last - timedelta(days=364 - i) for i in range(365)]
 
@@ -211,7 +212,7 @@ def air_daily(text):
     own = {d: v for d, v in days.items() if d.year == year}
     high, low = max(own, key=own.get), min(own, key=own.get)
     return {
-        "unit": "°C above 1850–1900", "source": "ERA5, ECMWF and C3S, final days", "last": last.isoformat(), "now": round(days[last], 4),
+        "unit": "°C above 1850–1900", "source": "ERA5, ECMWF and C3S, latest day preliminary", "last": last.isoformat(), "now": round(days[last], 4),
         "record_now": round(record(last), 4), "year": year, "days_over_2": sum(v >= 2 for v in own.values()),
         "highest": {"day": high.isoformat(), "value": round(own[high], 4)},
         "lowest": {"day": low.isoformat(), "value": round(own[low], 4)},

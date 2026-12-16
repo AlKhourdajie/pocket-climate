@@ -69,13 +69,25 @@ class Reading(unittest.TestCase):
 
 class Climate(unittest.TestCase):
     def test_daily_line_and_record(self):
-        # each year is 0.01 degrees warmer than the one before, but for 5 March 1990, which holds a record
+        # each year is 0.01 degrees warmer than the one before, but for 5 March 1990, which holds a record. The latest day is preliminary
         text = daily_file(date(1980, 1, 1), date(2028, 3, 10), lambda d: 3.0 if d == date(1990, 3, 5) else (d.year - 1980) / 100, preliminary=1)
         r = b.air_daily(text)
-        self.assertEqual((r["last"], r["first"], len(r["values"]), len(r["records"])), ("2028-03-09", "2027-03-11", 365, 365))
+        self.assertEqual((r["last"], r["first"], len(r["values"]), len(r["records"])), ("2028-03-10", "2027-03-12", 365, 365))
         self.assertEqual((r["now"], r["record_now"], r["year"]), (0.48, 0.47, 2028))
-        by_day = dict(zip((date(2027, 3, 11) + timedelta(days=i) for i in range(365)), r["records"]))
+        by_day = dict(zip((date(2027, 3, 12) + timedelta(days=i) for i in range(365)), r["records"]))
         self.assertEqual((by_day[date(2028, 3, 5)], by_day[date(2028, 2, 29)]), (3.0, 0.47))
+
+    def test_the_final_value_of_a_day_takes_the_place_of_the_preliminary_one(self):
+        def run(value, preliminary, old):
+            text = daily_file(date(1980, 1, 1), date(2026, 12, 14), lambda d: value if d == date(2026, 12, 14) else 1.5, preliminary)
+            def get(name):
+                if name != "air_daily":
+                    raise OSError("not needed here")
+                return text
+            return b.climate_daily(get, old, lambda *_: None)
+        first = run(1.7000, 1, {})
+        self.assertEqual((first["daily"]["last"], first["daily"]["now"]), ("2026-12-14", 1.7))
+        self.assertEqual(run(1.7050, 0, first)["daily"]["now"], 1.705)
 
     def test_the_year_so_far_is_the_year_before_in_january(self):
         text = daily_file(date(1980, 1, 1), date(2027, 1, 20), lambda d: 2.1 if d == date(2026, 11, 28) else 1.0 if d == date(2026, 2, 3) else 1.5)
