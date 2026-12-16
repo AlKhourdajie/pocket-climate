@@ -15,6 +15,7 @@ const [DATA = path.join(HERE, "../data"), PAGE = path.join(HERE, "preview.html")
 const SCRIPTS = ["Climate Daily", "ENSO Story"];
 // screens in points with the sizes of their cards: small, medium, large, extra large
 const PHONES = {
+  "iPhone 17 Pro Max": { screen: [440, 956], ios: "27.0", small: [177, 177], medium: [378, 177], large: [378, 394], extraLargePortrait: [378, 611] },
   "iPhone 16": { screen: [393, 852], small: [158, 158], medium: [338, 158], large: [338, 354], extraLargePortrait: [338, 550] },
   "iPhone 16 Plus": { screen: [430, 932], small: [170, 170], medium: [364, 170], large: [364, 382], extraLargePortrait: [364, 594] },
   "iPhone SE": { screen: [375, 667], small: [148, 148], medium: [321, 148], large: [321, 324] },
@@ -59,7 +60,8 @@ class WidgetImage { constructor(image) { this.image = image; } centerAlignImage(
 class WidgetStack {
   constructor(vertical = false) { Object.assign(this, { kids: [], vertical, cross: "flex-start", spacing: 0, pad: [0, 0, 0, 0] }); }
   add(x) { this.kids.push(x); return x; } addText(s) { return this.add(new WidgetText(s)); } addImage(i) { return this.add(new WidgetImage(i)); } addStack() { return this.add(new WidgetStack()); }
-  addSpacer(n) { return this.add({ html: () => `<span style="${n == null ? "flex:1 0 0" : `flex:0 0 ${n}px`}"></span>` }); }
+  // on iOS a flexible gap beside words takes at least 8 points, and the words get smaller if too little is left for them
+  addSpacer(n) { return this.add({ html: () => `<span style="${n == null ? `flex:1 0 ${!this.vertical && this.kids.some(x => x instanceof WidgetText) ? 8 : 0}px` : `flex:0 0 ${n}px`}"></span>` }); }
   layoutVertically() { this.vertical = true; } layoutHorizontally() { this.vertical = false; } topAlignContent() { this.cross = "flex-start"; } centerAlignContent() { this.cross = "center"; } bottomAlignContent() { this.cross = "flex-end"; }
   setPadding(...p) { this.pad = p; } setAction(title, options) { if (title && !options.id) throw new Error("an action without an id"); this.action = title; }
   html(size = this.size, extra = "") {
@@ -73,7 +75,7 @@ const run = async (name, family, phone, tap) => {
   const files = {}, out = {}, code = fs.readFileSync(path.join(HERE, "../scriptable", name + ".js"), "utf8");
   const local = { documentsDirectory: () => "/docs", joinPath: (a, b) => a + "/" + b, fileExists: p => p in files, createDirectory: p => { files[p] = ""; }, writeString: (p, s) => { files[p] = s; }, readString: p => files[p] };
   const box = { Color, Font, Size, Point, Rect, Path, DrawContext, SFSymbol, ListWidget, console, Date, Math, JSON, Intl, config: { runsInWidget: true, widgetFamily: family }, args: { widgetAction: tap ? { id: tap } : null },
-    Device: { screenSize: () => new Size(...phone.screen), isPad: () => !!phone.pad, locale: () => "en_GB" }, FileManager: { local: () => local }, Script: { setWidget: w => { out.widget = w; }, complete() {} },
+    Device: { screenSize: () => new Size(...phone.screen), isPad: () => !!phone.pad, systemVersion: () => phone.ios || "18.0", locale: () => "en_GB" }, FileManager: { local: () => local }, Script: { setWidget: w => { out.widget = w; }, complete() {} },
     Request: class { constructor(url) { this.url = url; } async loadJSON() { return JSON.parse(fs.readFileSync(path.join(DATA, this.url.split("/").pop()), "utf8")); } } };
   await vm.runInNewContext(`(async () => {${code}\n})()`, box);
   if (tap) { box.args.widgetAction = null; await vm.runInNewContext(`(async () => {${code}\n})()`, box); }      // as on the phone: the tap runs the script, then the card is drawn anew

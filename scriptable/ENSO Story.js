@@ -32,7 +32,7 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 let k = 1; // the scale: 1 for a card 342 points wide
 
 // The size of a card in points. Scriptable does not give it. KNOWN: the width of a medium one, its height and the height of a large one by the size of the screen, from Apple's Human Interface Guidelines.
-// On another screen they are worked out, a little on the small side, and spacers take up the rest
+// The line after the table was measured on an iPhone with iOS 27, where the cards are larger than on earlier versions. On another screen they are worked out, a little on the small side, and spacers take up the rest
 const KNOWN = {
   "430x932": [364, 170, 382],
   "428x926": [364, 170, 382],
@@ -43,6 +43,7 @@ const KNOWN = {
   "360x780": [329, 155, 345],
   "375x667": [321, 148, 324],
 };
+if (parseInt(Device.systemVersion()) >= 27) KNOWN["440x956"] = [378, 177, 394];
 const roomOf = (family) => {
   const s = Device.screenSize(),
     short = Math.min(s.width, s.height),
@@ -132,6 +133,7 @@ const column = (parent, w, h) => {
   s.size = new Size(w, h);
   return s;
 };
+// A column of a table. A flexible gap takes at least 8 points on iOS, so the words have that much less than the width
 const cell = (parent, words, w, size, color, left = false) => {
   const s = parent.addStack();
   s.size = new Size(w, 0);
@@ -181,10 +183,8 @@ const tabsOf = (parent, w, side) => {
   s.topAlignContent();
   for (const [id, name, width] of TABS) {
     const c = column(s, (width + (TABS.length > 3 ? 6 : 12)) * k, 26 * k),
-      on = id === side,
-      t = c.addStack();
-    put(t, name, 15, on ? INK : GRAY, on ? "semibold" : "regular");
-    t.addSpacer();
+      on = id === side;
+    put(c, name, 15, on ? INK : GRAY, on ? "semibold" : "regular");
     c.addSpacer(3 * k);
     const u = c.addStack(),
       under = u.addStack();
@@ -438,14 +438,14 @@ const events = (parent, w, s, large, h, both) => {
       const top = row(parent, w, h * k);
       put(top, title, 13, INK, "semibold");
       top.addSpacer();
-      [first, ...years].forEach((y, i) => cell(top, y, 43 * k, 13, i ? MUTED : INK));
+      [first, ...years].forEach((y, i) => cell(top, y, 45 * k, 13, i ? MUTED : INK));
       for (const [id, name, n, unit] of STEPS.filter((q) => !large || q[4])) {
         const a = s.steps[id],
           v = a ? of(a) : [],
           q = row(parent, w, h * k);
         put(q, name + ", " + unit, 13);
         q.addSpacer();
-        for (let i = 0; i < 4; i++) cell(q, v[i] == null ? "–" : signed(v[i], n), 43 * k, 13, i ? GRAY : INK);
+        for (let i = 0; i < 4; i++) cell(q, v[i] == null ? "–" : signed(v[i], n), 45 * k, 13, i ? GRAY : INK);
       }
     };
   if (P) part("Same months", P.years, (a) => a.then, P.year);

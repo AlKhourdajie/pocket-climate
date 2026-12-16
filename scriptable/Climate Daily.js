@@ -31,7 +31,7 @@ const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 let k = 1; // the scale: 1 for a card 342 points wide
 
 // The size of a card in points. Scriptable does not give it. KNOWN: the width of a medium one, its height and the height of a large one by the size of the screen, from Apple's Human Interface Guidelines.
-// On another screen they are worked out, a little on the small side, and spacers take up the rest
+// The line after the table was measured on an iPhone with iOS 27, where the cards are larger than on earlier versions. On another screen they are worked out, a little on the small side, and spacers take up the rest
 const KNOWN = {
   "430x932": [364, 170, 382],
   "428x926": [364, 170, 382],
@@ -42,6 +42,7 @@ const KNOWN = {
   "360x780": [329, 155, 345],
   "375x667": [321, 148, 324],
 };
+if (parseInt(Device.systemVersion()) >= 27) KNOWN["440x956"] = [378, 177, 394];
 const roomOf = (family) => {
   const s = Device.screenSize(),
     short = Math.min(s.width, s.height),
@@ -131,6 +132,7 @@ const column = (parent, w, h) => {
   s.size = new Size(w, h);
   return s;
 };
+// A column of a table. A flexible gap takes at least 8 points on iOS, so the words have that much less than the width
 const cell = (parent, words, w, size, color, left = false) => {
   const s = parent.addStack();
   s.size = new Size(w, 0);
@@ -180,10 +182,8 @@ const tabsOf = (parent, w, side) => {
   s.topAlignContent();
   for (const [id, name, width] of TABS) {
     const c = column(s, (width + (TABS.length > 3 ? 6 : 12)) * k, 26 * k),
-      on = id === side,
-      t = c.addStack();
-    put(t, name, 15, on ? INK : GRAY, on ? "semibold" : "regular");
-    t.addSpacer();
+      on = id === side;
+    put(c, name, 15, on ? INK : GRAY, on ? "semibold" : "regular");
     c.addSpacer(3 * k);
     const u = c.addStack(),
       under = u.addStack();
@@ -382,6 +382,7 @@ const rowsOf = (D) => {
     ch4: make("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
 };
+// The widths of the columns: the change of a decade, the change since 1850–1900, and the brackets
 const COLUMNS = [42, 45, 46];
 const line = (parent, w, r, size, h) => {
   const s = row(parent, w, h * k),
@@ -401,9 +402,21 @@ const line = (parent, w, r, size, h) => {
   }
   s.addSpacer();
   if (r.tail) return put(s, r.tail, 11, r.color);
-  r.cells.forEach(([words, color], i) => cell(s, words, COLUMNS[i] * k, size, color));
+  const [decade, since] = r.cells;
+  put(s, decade[0], size, decade[1]); // ends where the next column begins, so it needs no width of its own
+  cell(s, since[0], COLUMNS[1] * k, size, since[1]);
   s.addSpacer(3 * k);
-  cell(s, r.from, (COLUMNS[2] - 3) * k, 11, MUTED, true);
+  // the brackets fill their column, so two empty lines hold its width in place of a flexible gap
+  const c = s.addStack(),
+    hold = () => {
+      const q = c.addStack();
+      q.size = new Size((COLUMNS[2] - 3) * k, 1);
+      q.addSpacer();
+    };
+  c.layoutVertically();
+  hold();
+  put(c, r.from, 11, MUTED);
+  hold();
 };
 const heads = (parent, w) => {
   const s = row(parent, w, 15 * k);
@@ -640,7 +653,7 @@ const build = (w, family, cw, ch, data, side) => {
       put(q, r.name, 13);
       q.addSpacer();
       put(q, r.v + " " + r.unit, 13, INK, "semibold");
-      cell(q, r.date, 31 * k, 11, MUTED);
+      cell(q, r.date, 36 * k, 11, MUTED);
     }
     body.addSpacer();
     return foot(body, cw, true);

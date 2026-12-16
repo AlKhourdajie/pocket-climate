@@ -30,7 +30,7 @@ There are two editions with the same design and the same numbers.
 ### Scriptable edition
 
 1. Install [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) from the App Store.
-2. Open [Climate Daily.js](scriptable/Climate%20Daily.js) or [ENSO Story.js](scriptable/ENSO%20Story.js) here on GitHub and tap the button **Copy raw file**.
+2. Open [Climate Daily.js](scriptable/Climate%20Daily.js) or [ENSO Story.js](scriptable/ENSO%20Story.js) here on GitHub. On an iPhone tap the three dots just above the code, then **Copy**. On an iPad tap the button **Copy raw file**.
 3. In Scriptable tap **+**, paste the script, and name it Climate Daily or ENSO Story.
 4. Touch and hold the Home Screen, tap **Edit**, then **Add Widget**, and choose Scriptable. Swipe to the size that you want and tap **Add Widget**.
 5. Touch and hold the new card, tap **Edit Widget**, and choose the script.
