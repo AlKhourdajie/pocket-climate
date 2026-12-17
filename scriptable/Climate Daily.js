@@ -5,7 +5,7 @@
 // CLIMATE DAILY. The state of the climate system: heat, water, ice and gases. Edition for Scriptable, a free app for iPhone and iPad.
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
-// repository makes twice a day from the providers' own files. METHODS.md describes each number.
+// repository makes several times a day from the providers' own files. METHODS.md describes each number.
 const FILE = "climate-daily.json",
   TITLE = "Climate Daily",
   FOOT = "Data: ECMWF, NOAA, NSIDC, IGCC";

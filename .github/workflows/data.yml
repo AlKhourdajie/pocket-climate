@@ -1,9 +1,14 @@
-# Reads the sources twice a day and saves the two data files when a number has changed.
+# Reads the sources several times a day and saves the two data files when a number has changed.
 name: Data
 
 on:
-  schedule:
-    - cron: "41 6,16 * * *"   # UTC. ECMWF adds a day before 5:00, NOAA and NSIDC add theirs in the afternoon
+  schedule:                   # UTC. ECMWF adds a day before 5:00, NOAA and NSIDC add theirs in the afternoon
+    - cron: "41 1 * * *"      # GitHub plans each line on its own and often starts it hours late. Six lines keep the gaps short
+    - cron: "41 5 * * *"
+    - cron: "41 9 * * *"
+    - cron: "41 13 * * *"
+    - cron: "41 17 * * *"
+    - cron: "41 21 * * *"
   workflow_dispatch:          # the button "Run workflow" on the Actions page
 
 permissions:

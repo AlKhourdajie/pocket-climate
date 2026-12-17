@@ -1,7 +1,7 @@
 // CLIMATE DAILY. The state of the climate system: heat, water, ice and gases. Edition for the Claude app.
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the repository
-// makes twice a day from the providers' own files. METHODS.md describes each number. Anomalies are in degrees Celsius, as in the science.
+// makes several times a day from the providers' own files. METHODS.md describes each number. Anomalies are in degrees Celsius, as in the science.
 const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/climate-daily.json", HOME = "https://github.com/AlKhourdajie/pocket-climate";
 const LIMIT = 1.5, HIGH = 2, STEP = 4;       // the two limits of the Paris Agreement. The line has a point for every fourth day, and one each for the highest and the lowest day
 

@@ -129,7 +129,7 @@ Two choices matter for the reading.
 
 ## How it works
 
-A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build_data.py) twice a day. The script reads the files of the providers, works out every number, checks it against a plausible range, and saves two small files. The cards read these files.
+A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build_data.py) several times a day. The script reads the files of the providers, works out every number, checks it against a plausible range, and saves two small files. The cards read these files.
 
 | File | Content |
 |---|---|

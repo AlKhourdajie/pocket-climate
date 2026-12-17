@@ -1,7 +1,7 @@
 // ENSO STORY. El Niño and La Niña told step by step: trade winds, warm water below, sea surface, rain clouds, pressure, the globe. Edition for the Claude app.
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the repository
-// makes twice a day from the providers' own files. METHODS.md describes each number.
+// makes several times a day from the providers' own files. METHODS.md describes each number.
 // Every value is a mean of three months, as in NOAA's official index, so that weather averages out. All steps stand on one time axis and are turned so that up is the El Niño side.
 // Grey: the range of the three strongest earlier events of the same kind since 1979, at the same months, and what came after them.
 const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/enso-story.json", HOME = "https://github.com/AlKhourdajie/pocket-climate";

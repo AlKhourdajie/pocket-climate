@@ -32,4 +32,4 @@ The first command tests the calculations and the files. The second reads the sou
 
 ## The daily run
 
-The workflow `Data` runs twice a day and can be started by hand under **Actions**, **Data**, **Run workflow**. A yellow warning in its log names a source that could not be read. The run fails when a headline is missing or has grown old. GitHub then writes to the owner. GitHub pauses scheduled runs in a public repository after 60 days without activity. They can be switched on again under **Actions**.
+The workflow `Data` runs several times a day and can be started by hand under **Actions**, **Data**, **Run workflow**. A yellow warning in its log names a source that could not be read. The run fails when a headline is missing or has grown old. GitHub then writes to the owner. GitHub pauses scheduled runs in a public repository after 60 days without activity. They can be switched on again under **Actions**.

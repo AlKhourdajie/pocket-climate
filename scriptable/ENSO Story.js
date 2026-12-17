@@ -5,7 +5,7 @@
 // ENSO STORY. El Niño and La Niña told step by step: trade winds, warm water below, sea surface, rain clouds, pressure, the globe. Edition for Scriptable, a free app for iPhone and iPad.
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
-// repository makes twice a day from the providers' own files. METHODS.md describes each number.
+// repository makes several times a day from the providers' own files. METHODS.md describes each number.
 const FILE = "enso-story.json",
   TITLE = "ENSO Story",
   FOOT = "Data: NOAA, ECMWF, IGCC";
