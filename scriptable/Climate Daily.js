@@ -162,11 +162,14 @@ const button = (parent, name, label, id) => {
   i.tintColor = GRAY;
   act(s, label, id);
 };
-// The time of the reading in 24 hours, such as 07:41
+// The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = () => {
+  const phone = new DateFormatter();
+  phone.useNoDateStyle();
+  phone.useShortTimeStyle();
   const f = new DateFormatter();
   f.locale = "en_US_POSIX";
-  f.dateFormat = "HH:mm";
+  f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
 const masthead = (parent, w, date, size, tools) => {

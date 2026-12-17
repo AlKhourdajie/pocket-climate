@@ -51,7 +51,7 @@ const SYMBOLS = {
   "arrow.clockwise": '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L20 9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   "xmark": '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
-class DateFormatter { string() { return "07:41"; } }
+class DateFormatter { useNoDateStyle() {} useShortTimeStyle() {} string() { return "07:41"; } }
 const SFSymbol = { named: name => { if (!SYMBOLS[name]) throw new Error("no symbol " + name); return { applyFont() {}, image: { svg: `<svg width="100%" height="100%" viewBox="0 0 24 24">${SYMBOLS[name]}</svg>`, width: 20, height: 20 } }; } };
 
 class WidgetText { constructor(text) { this.text = String(text); this.lineLimit = 0; } centerAlignText() { this.centre = true; } rightAlignText() {} leftAlignText() {}

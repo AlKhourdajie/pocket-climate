@@ -6,8 +6,10 @@ const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main
 const LIMIT = 1.5, HIGH = 2, STEP = 4;       // the two limits of the Paris Agreement. The line has a point for every fourth day, and one each for the highest and the lowest day
 
 // DATES: days since 1970. A month as 2026-11 stands for its 15th
-const DAY = 86400000, MAKERS = {}, dayOf = s => Date.parse((s.length === 7 ? s + "-15" : s) + "T00:00:00Z") / DAY, at = day => new Date(day * DAY);
-const say = (day, locale, options) => { const key = locale + JSON.stringify(options); MAKERS[key] = MAKERS[key] || new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }); return MAKERS[key].format(at(day)); };
+const DAY = 86400000, dayOf = s => Date.parse((s.length === 7 ? s + "-15" : s) + "T00:00:00Z") / DAY, at = day => new Date(day * DAY);
+// Dates in the UK style, as in the Scriptable edition: 15 Dec 2026, 15 Dec, Dec 2026 or Dec
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const say = (day, options) => { const d = at(day); return [options.day && d.getUTCDate(), options.month && MONTHS[d.getUTCMonth()], options.year && d.getUTCFullYear()].filter(Boolean).join(" "); };
 const DATE = { day: "numeric", month: "short" }, FULL_DATE = { ...DATE, year: "numeric" }, MONTH = { month: "short" };
 
 // WHAT THE TOP SHOWS. at: the place of each point of the line, from 0 to 1. hi: the record of all earlier years for the same date. max and min: the ends of the year so far, with x null if they lie before the line
@@ -35,8 +37,8 @@ const tabs = side => HStack({ spacing: 12, height: 32, align: "top" }, [["read",
 }));
 const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", offset: { x, y } }, kids);
 const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
-// The time of the reading in 24 hours, such as 07:41
-const clock = (ctx, time) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time);
+// The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
+const clock = (ctx, time) => { const [h, m] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time).split(":"); return (ctx.units && ctx.units.hours === 12 ? +h % 12 || 12 : h) + ":" + m; };
 // After a tap on the arrow, until the card next updates by itself: the time of the reading, or offline. Most taps find no new number, so the card says that it has looked
 const looked = (ctx, o = {}) => { const a = ctx.state.tap; return a && a.f === ctx.family ? second(a.ok ? "✓ " + clock(ctx, a.at) : "offline", SMALL, { minScale: 0.7, ...o }) : null; };
 // The title line. sign: what a tap on the arrow found, at the end of the line. room: the width that the icons beside it need. The i has room to spare at its left
@@ -50,7 +52,7 @@ const phaseOf = v => { const a = Math.round(Math.abs(v) * 10) / 10; return a < 0
 // One row for each quantity: its name, the latest value if it has one of its own, the unit, the end of its period, the change of a decade and the one since 1850–1900, with the first year in brackets where the record is shorter.
 // warm: 1 if more of it goes with warming, -1 if less of it does. tail: words in place of the changes
 const rowsOf = (data, ctx) => {
-  const D = data.rows, when = end => (end.length === 4 ? end : say(dayOf(end), ctx.locale, MONTH));
+  const D = data.rows, when = end => (end.length === 4 ? end : say(dayOf(end), MONTH));
   const row = (key, name, unit, n, warm, show) => { const r = D[key]; return { name, unit, v: show ? (r ? show(r.value) : "–") : "", date: r ? when(r.end) : "", from: r && r.start && r.start !== "1850–1900" ? "(" + r.start + ")" : "",
     cells: ["decade", "since"].map(k => { const x = r ? r[k] : null, w = signed(x, n); return { w, color: x == null || w === "0" ? GRAY : x * warm > 0 ? WARM : COOL }; }) }; };
   const E = D.enso, C = D.co2, rise = D.co2_since_2020, plain = n => v => fixed(v, n);
@@ -58,7 +60,7 @@ const rowsOf = (data, ctx) => {
     air: row("air", "Air, 12 months", "°C", 2, 1), human: row("human_caused", "Human-caused", "°C", 2, 1), enso: { ...row("enso", "ENSO", "°C", 1, 0, v => signed(v, 1)), tail: E ? phaseOf(E.value) : "–", color: GRAY },
     top: row("sea_surface", "Sea surface", "°C", 2, 1), heat: row("ocean_heat", "Ocean heat", "ZJ", 0, 1), sea: row("sea_level", "Sea level", "mm", 0, 1), ph: row("ocean_ph", "Ocean pH", "", 2, -1, plain(2)),
     north: row("arctic", "Arctic sea ice", "M km²", 2, -1, plain(1)), south: row("antarctic", "Antarctic sea ice", "M km²", 2, -1, plain(1)), glaciers: row("glaciers", "Glacier loss", "mm", 0, 1), sheets: row("ice_sheets", "Ice sheet loss", "mm", 0, 1),
-    co2: { ...row("co2", "CO₂", "ppm", 0, 1, plain(1)), ...(C ? { date: say(dayOf(C.end), ctx.locale, DATE) } : {}) }, rise: { name: "CO₂ since 2020", unit: "ppm", v: rise ? signed(rise.value, 0) : "–", tail: rise ? "C1 IMPs to 2030: " + rise.pathways_2020_2030.join("–") : "–", color: GOLD },
+    co2: { ...row("co2", "CO₂", "ppm", 0, 1, plain(1)), ...(C ? { date: say(dayOf(C.end), DATE) } : {}) }, rise: { name: "CO₂ since 2020", unit: "ppm", v: rise ? signed(rise.value, 0) : "–", tail: rise ? "C1 IMPs to 2030: " + rise.pathways_2020_2030.join("–") : "–", color: GOLD },
     ch4: row("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
 };
@@ -80,7 +82,7 @@ const meaningOf = f => [
 ];
 // How each number is made
 const methodsOf = (data, ctx, f) => {
-  const R = data.rows, H = R.human_caused, to = R.air ? ", to " + say(dayOf(R.air.end), ctx.locale, { month: "short", year: "numeric" }) : "";
+  const R = data.rows, H = R.human_caused, to = R.air ? ", to " + say(dayOf(R.air.end), { month: "short", year: "numeric" }) : "";
   return [
     ["Air", "ERA5, ECMWF and C3S" + to, true], ["Line and record", "ERA5, ECMWF and C3S, latest day preliminary", true], ["Human-caused", "IGCC" + (H && H.likely_range ? ", likely range " + H.likely_range.join("–") + " °C" : ""), true],
     ["ENSO", "NOAA, relative Niño 3.4 (RONI), three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
@@ -107,7 +109,7 @@ const plot = (s, w, h, dot, every = 1, font = null, ctx = null) => {
   const end = m => {
     const px = m.x * pw, high = m === s.max, late = m.x > 0.5, mid = px - words / 2, x0 = high ? Math.min(Math.max(mid, 0), pw + dot / 2 - words) : late ? px - 9 - words : px + 8, frameAlign = high ? (x0 > mid ? "leading" : x0 < mid ? "trailing" : "center") : late ? "trailing" : "leading";
     return [Circle({ fill: INK, width: 5, height: 5, offset: { x: px - 2.5, y: y(m.v) * h - 2.5 } }),
-      box(x0, high ? 1 - tall : h - tall + 1, words, tall, second((high ? "max " : "min ") + m.v.toFixed(2) + ", " + say(m.day, ctx.locale, DATE), font, { width: words, frameAlign }))];
+      box(x0, high ? 1 - tall : h - tall + 1, words, tall, second((high ? "max " : "min ") + m.v.toFixed(2) + ", " + say(m.day, DATE), font, { width: words, frameAlign }))];
   };
   return ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", label: "The last 12 months against the records of all earlier years" }, name(HIGH, GRAY), name(LIMIT, GOLD),
     box(axis, 0, pw, h,
@@ -122,7 +124,7 @@ const plot = (s, w, h, dot, every = 1, font = null, ctx = null) => {
 const scale = (s, w, dot, ctx) => {
   const axis = 34, pw = w - axis - dot / 2, first = s.day - 364, p = at(first), starts = Array.from({ length: 12 }, (_, i) => Date.UTC(p.getUTCFullYear(), p.getUTCMonth() + 1 + i, 1) / DAY).filter(d => d <= s.day), x = d => (d - first) / 364;
   return ZStack({ align: "topLeading", width: w, height: 18, frameAlign: "topLeading" }, box(axis, 0, pw, 4, draw(starts.flatMap(d => [["M", x(d), 0], ["L", x(d), 1]]), pw, 4, { stroke: MUTED, lineWidth: 1 })),
-    starts.filter(d => at(d).getUTCMonth() % 3 === 0 && x(d) < 0.92).map(d => box(axis + x(d) * pw - 1, 5, 34, 13, fine(say(d, ctx.locale, MONTH)))));
+    starts.filter(d => at(d).getUTCMonth() % 3 === 0 && x(d) < 0.92).map(d => box(axis + x(d) * pw - 1, 5, 34, 13, fine(say(d, MONTH)))));
 };
 const rule = () => Rectangle({ fill: { color: INK, opacity: 0.18 }, height: 1, maxWidth: "infinity", margin: { vertical: 3 } }), swatch = () => Capsule({ fill: { color: INK, opacity: 0.3 }, width: 12, height: 8 });   // the key of the grey area
 // One row of the table: the name with the latest value, its unit and the end of its period, then the changes. cols: the widths of the two changes and of the brackets
@@ -149,12 +151,12 @@ widget = {
   render(ctx) {
     const s = ctx.state, data = s.data, f = ctx.family, cw = ctx.width - 40, ch = ctx.height - 40, col = { ...ROOT, align: "leading", spacing: 0 };
     if (!data) return VStack({ ...col, align: "center", spacing: 12 }, Icon("thermometer", { font: 48, style: "duotone", color: INK, fill: RUST }), t(ctx.loadError ? "No data now" : "Getting the data", 15, "semibold"));
-    const T = topOf(data.daily), R = rowsOf(data, ctx), date = say(T.day, ctx.locale, FULL_DATE), short = say(T.day, ctx.locale, DATE), off = T.record - T.now;
+    const T = topOf(data.daily), R = rowsOf(data, ctx), date = say(T.day, FULL_DATE), short = say(T.day, DATE), off = T.record - T.now;
     const hero = size => t(signed(T.now, 2) + "°C", size, "bold", { color: RUST, contentTransition: "numericText", accentable: true, fixedSize: true }), record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record";
     if (f === "small") return VStack(col, title(null, 15), hero(28), second("Global air, " + short, 13), Spacer({ minLength: 0 }), plot(T, cw, 34, 8, 2), foot());
     if (f === "medium") {
       const left = 106, since = (r, name) => ({ ...r, name, v: r.cells[1].w }), C = data.rows.co2;
-      const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), ctx.locale, MONTH) : "" }];
+      const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), MONTH) : "" }];
       return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(date, 15, looked(ctx), 32), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
         VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
         VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), again());
@@ -165,7 +167,7 @@ widget = {
     const chart = (ph, font, over, under) => VStack({ align: "leading", spacing: 0, padding: { top: over }, height: ph + over + 20, maxWidth: "infinity", frameAlign: "topLeading" }, plot(T, cw, ph, 10, 1, font, ctx), under), key = [swatch(), fine("Record since 1940", { fixedSize: true, padding: { leading: 5 } })];   // over: room for the words over the chart
     if (f === "large") {
       const cols = [43, 45, 45], rows = [R.air, R.human, R.enso, R.sea, { ...R.north, name: "Arctic ice" }, R.co2, { ...R.rise, name: "Since 2020" }], ph = ch - 22 - 52 - 36 - 18 - rows.length * 18 - 15;
-      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, 13, 16, HStack({ ...WIDE, height: 16, margin: { top: 4 } }, fine(say(T.day - 364, ctx.locale, { month: "short", year: "numeric" }), LEFT), key, fine(short, { ...LEFT, frameAlign: "trailing" }))),
+      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, 13, 16, HStack({ ...WIDE, height: 16, margin: { top: 4 } }, fine(say(T.day - 364, { month: "short", year: "numeric" }), LEFT), key, fine(short, { ...LEFT, frameAlign: "trailing" }))),
         VStack({ margin: { top: 4 } }, heads(cols)), rows.map(r => line(r, 13, 18, cols)), Spacer({ minLength: 0 }), foot(true)), tools(false));
     }
     // extra large: the whole table, in four groups: heat of the air, ocean, ice, gases
@@ -179,6 +181,6 @@ widget = {
     circular: ctx => { const D = ctx.state.data; return Gauge({ value: D ? Math.min(Math.max(D.daily.now, 0), 2.5) : 0, min: 0, max: 2.5, valueLabel: D ? D.daily.now.toFixed(1) : "–", label: "°C", style: "circular", color: "white" }); },
     rectangular: ctx => { const D = ctx.state.data, R = D && rowsOf(D, ctx), row = (name, r, unit) => Text(name + " " + (r && r.v !== "–" ? r.v + unit : "–"), { font: 15, lineLimit: 1 });
       return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Earth " + (D ? signed(D.daily.now, 2) + "°C" : "–"), { font: 15, weight: "semibold", lineLimit: 1 }), row("ENSO", R && R.enso, "°C"), row("CO₂", R && R.co2, " ppm")); },
-    inline: ctx => { const D = ctx.state.data; return Text("Earth " + (D ? signed(D.daily.now, 2) + "°C, " + say(dayOf(D.daily.last), ctx.locale, DATE) : "–")); },
+    inline: ctx => { const D = ctx.state.data; return Text("Earth " + (D ? signed(D.daily.now, 2) + "°C, " + say(dayOf(D.daily.last), DATE) : "–")); },
   },
 };

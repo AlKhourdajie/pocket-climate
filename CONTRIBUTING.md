@@ -29,6 +29,7 @@ The first command tests the calculations and the files. The second reads the sou
 - The words on both editions stay the same. The lines marked SHARED stay the same in both Scriptable scripts.
 - Comparisons average over years or months. Single points of earlier years are left out, as METHODS.md explains.
 - Texts are in British English, short and plain.
+- Each change to the cards gets a line in CHANGELOG.md, under its date.
 
 ## The daily run
 

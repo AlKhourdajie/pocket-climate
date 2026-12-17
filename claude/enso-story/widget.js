@@ -32,8 +32,8 @@ const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
 const icon = (name, label) => Icon(name, { label, font: 17, style: "bold", color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" });
 const again = () => Button({ action: "refresh" }, icon("arrow-clockwise", "Refresh"));
 const tools = (open, sign = null) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8, align: "top" }, sign, Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
-// The time of the reading in 24 hours, such as 07:41
-const clock = (ctx, time) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time);
+// The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
+const clock = (ctx, time) => { const [h, m] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time).split(":"); return (ctx.units && ctx.units.hours === 12 ? +h % 12 || 12 : h) + ":" + m; };
 // After a tap on the arrow, until the card next updates by itself: the time of the reading, or offline. Most taps find no new number, so the card says that it has looked
 const looked = (ctx, o = {}) => { const a = ctx.state.tap; return a && a.f === ctx.family ? second(a.ok ? "✓ " + clock(ctx, a.at) : "offline", SMALL, { minScale: 0.7, ...o }) : null; };
 // The title line. sign: what a tap on the arrow found, at the end of the line. room: the width that the icons beside it need. The i has room to spare at its left

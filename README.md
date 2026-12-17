@@ -138,6 +138,8 @@ A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build
 
 You are welcome to use these files. Please cite the original providers, as listed in [CREDITS.md](CREDITS.md).
 
+[CHANGELOG.md](CHANGELOG.md) lists the changes to the cards since the first release.
+
 ## Credits
 
 The data come from ECMWF and the Copernicus Climate Change Service, NOAA's Climate Prediction Center and Global Monitoring Laboratory, NSIDC, the Indicators of Global Climate Change (Forster et al. 2026), the Copernicus Marine Service, the World Glacier Monitoring Service and IMBIE (Otosaka et al. 2026). The CO₂ benchmark uses the illustrative mitigation pathways of IPCC AR6 with the growth rates published by the Met Office. Full references, licences and links are in [CREDITS.md](CREDITS.md).
