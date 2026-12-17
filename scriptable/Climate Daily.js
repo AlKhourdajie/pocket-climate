@@ -28,7 +28,9 @@ const GROUND = hue("#10232E"),
   COOL = hue("#7CC4CF"),
   GOLD = hue("#E6BC62");
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-let k = 1; // the scale: 1 for a card 342 points wide
+let k = 1, // the scale: 1 for a card 342 points wide
+  online = false, // true once the data file has been read
+  asked = false; // true after a tap on the arrow
 
 // The size of a card in points. Scriptable does not give it. KNOWN: the width of a medium one, its height and the height of a large one by the size of the screen, from Apple's Human Interface Guidelines.
 // The line after the table was measured on an iPhone with iOS 27, where the cards are larger than on earlier versions. On another screen they are worked out, a little on the small side, and spacers take up the rest
@@ -77,16 +79,17 @@ const store = () => {
   if (!files.fileExists(folder)) files.createDirectory(folder, true);
   return { files, path: (name) => files.joinPath(folder, name) };
 };
-// The data file, or the last copy of it if there is no connection
+// The data file, or the last copy of it if there is no connection. GitHub lets a phone keep the file for five minutes. The minute in the address makes a tap on the arrow read it anew
 const dataOf = async () => {
   const { files, path } = store(),
     copy = path(FILE);
   try {
-    const request = new Request(DATA + FILE);
+    const request = new Request(DATA + FILE + "?" + Math.floor(Date.now() / 60000));
     request.timeoutInterval = 15;
     const data = await request.loadJSON();
     if (!data.made) throw new Error("This is not the data file");
     files.writeString(copy, JSON.stringify(data));
+    online = true;
     return data;
   } catch (error) {
     console.warn(String(error));
@@ -100,10 +103,12 @@ const sideOf = (family) => {
     open = files.fileExists(file) ? JSON.parse(files.readString(file)) : {},
     tap = args.widgetAction;
   if (tap) {
-    open[family] = TABS.some((q) => q[0] === tap.id) ? { side: tap.id, time: Date.now() } : null;
+    open[family] = { side: tap.id, time: Date.now() };
     files.writeString(file, JSON.stringify(open));
   }
-  return open[family] && Date.now() - open[family].time < 600000 ? open[family].side : null;
+  const last = open[family] && Date.now() - open[family].time < 600000 ? open[family].side : null;
+  asked = last === "refresh";
+  return TABS.some((q) => q[0] === last) ? last : null;
 };
 // Words. weight: regular, semibold or bold. A text that is too long for its place gets smaller
 const put = (parent, words, size, color = GRAY, weight = "regular", lines = 1) => {
@@ -157,6 +162,13 @@ const button = (parent, name, label, id) => {
   i.tintColor = GRAY;
   act(s, label, id);
 };
+// The time of the reading in 24 hours, such as 07:41
+const clock = () => {
+  const f = new DateFormatter();
+  f.locale = "en_US_POSIX";
+  f.dateFormat = "HH:mm";
+  return f.string(new Date());
+};
 const masthead = (parent, w, date, size, tools) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
@@ -166,6 +178,7 @@ const masthead = (parent, w, date, size, tools) => {
   }
   s.addSpacer();
   if (tools) {
+    if (asked) put(s, online ? "✓ " + clock() : "offline", 11); // most taps find no new number, so the card says that it has looked
     button(s, "info.circle", "How to read it", "read");
     button(s, "arrow.clockwise", "Refresh", "refresh");
   }

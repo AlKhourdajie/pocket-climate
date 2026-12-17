@@ -1,5 +1,5 @@
 // Draws the Scriptable edition without an iPhone. Each script runs with stand-ins for the classes of Scriptable, in every size and with
-// every side behind the i, and one page with all pictures is written. Scripts that fail, or words that do not fit, are listed.
+// every side behind the i and after a tap on the arrow, and one page with all pictures is written. Scripts that fail, or words that do not fit, are listed.
 //
 //     node tests/preview_scriptable.mjs                 writes tests/preview.html from the files in data/
 //     node tests/preview_scriptable.mjs FOLDER PAGE     takes the data files from another folder
@@ -51,6 +51,7 @@ const SYMBOLS = {
   "arrow.clockwise": '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L20 9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   "xmark": '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
+class DateFormatter { string() { return "07:41"; } }
 const SFSymbol = { named: name => { if (!SYMBOLS[name]) throw new Error("no symbol " + name); return { applyFont() {}, image: { svg: `<svg width="100%" height="100%" viewBox="0 0 24 24">${SYMBOLS[name]}</svg>`, width: 20, height: 20 } }; } };
 
 class WidgetText { constructor(text) { this.text = String(text); this.lineLimit = 0; } centerAlignText() { this.centre = true; } rightAlignText() {} leftAlignText() {}
@@ -74,9 +75,9 @@ class ListWidget extends WidgetStack { constructor() { super(true); this.pad = [
 const run = async (name, family, phone, tap) => {
   const files = {}, out = {}, code = fs.readFileSync(path.join(HERE, "../scriptable", name + ".js"), "utf8");
   const local = { documentsDirectory: () => "/docs", joinPath: (a, b) => a + "/" + b, fileExists: p => p in files, createDirectory: p => { files[p] = ""; }, writeString: (p, s) => { files[p] = s; }, readString: p => files[p] };
-  const box = { Color, Font, Size, Point, Rect, Path, DrawContext, SFSymbol, ListWidget, console, Date, Math, JSON, Intl, config: { runsInWidget: true, widgetFamily: family }, args: { widgetAction: tap ? { id: tap } : null },
+  const box = { DateFormatter, Color, Font, Size, Point, Rect, Path, DrawContext, SFSymbol, ListWidget, console, Date, Math, JSON, Intl, config: { runsInWidget: true, widgetFamily: family }, args: { widgetAction: tap ? { id: tap } : null },
     Device: { screenSize: () => new Size(...phone.screen), isPad: () => !!phone.pad, systemVersion: () => phone.ios || "18.0", locale: () => "en_GB" }, FileManager: { local: () => local }, Script: { setWidget: w => { out.widget = w; }, complete() {} },
-    Request: class { constructor(url) { this.url = url; } async loadJSON() { return JSON.parse(fs.readFileSync(path.join(DATA, this.url.split("/").pop()), "utf8")); } } };
+    Request: class { constructor(url) { this.url = url; } async loadJSON() { return JSON.parse(fs.readFileSync(path.join(DATA, this.url.split("/").pop().split("?")[0]), "utf8")); } } };
   await vm.runInNewContext(`(async () => {${code}\n})()`, box);
   if (tap) { box.args.widgetAction = null; await vm.runInNewContext(`(async () => {${code}\n})()`, box); }      // as on the phone: the tap runs the script, then the card is drawn anew
   return out.widget;
@@ -88,7 +89,7 @@ for (const name of SCRIPTS) {
   const sides = [...fs.readFileSync(path.join(HERE, "../scriptable", name + ".js"), "utf8").match(/const TABS = (\[.*?\]);/s)[1].matchAll(/\["(\w+)"/g)].map(m => m[1]);
   for (const [phoneName, phone] of Object.entries(PHONES)) {
     const jobs = ["small", "medium", "large", "extraLargePortrait", "extraLarge"].filter(f => phone[f]).map(f => [f, phone[f], null]);
-    for (const f of ["large", "extraLargePortrait", "extraLarge"]) if (phone[f]) jobs.push(...sides.map(s => [f, phone[f], s]));
+    for (const f of ["large", "extraLargePortrait", "extraLarge"]) if (phone[f]) jobs.push(...[...sides, "refresh"].map(s => [f, phone[f], s]));
     if (phoneName === "iPhone 16") jobs.push(...Object.entries(LOCK).map(([f, size]) => [f, size, null]));
     for (const [family, [w, h], side] of jobs) {
       const title = [name, phoneName, family, side].filter(Boolean).join(", ");

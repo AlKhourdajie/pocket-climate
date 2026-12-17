@@ -35,7 +35,12 @@ const tabs = side => HStack({ spacing: 12, height: 32, align: "top" }, [["read",
 }));
 const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", offset: { x, y } }, kids);
 const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
-const title = (date, font) => HStack({ spacing: 8, align: "baseline", height: font + 5 }, t("Climate Daily", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true }));
+// The time of the reading in 24 hours, such as 07:41
+const clock = (ctx, time) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time);
+// After a tap on the arrow, until the card next updates by itself: the time of the reading, or offline. Most taps find no new number, so the card says that it has looked
+const looked = (ctx, o = {}) => { const a = ctx.state.tap; return a && a.f === ctx.family ? second(a.ok ? "✓ " + clock(ctx, a.at) : "offline", SMALL, { minScale: 0.7, ...o }) : null; };
+// The title line. sign: what a tap on the arrow found, at the end of the line. room: the width that the icons beside it need. The i has room to spare at its left
+const title = (date, font, sign = null, room = 0) => HStack({ spacing: 0, align: "baseline", height: font + 5, padding: { trailing: sign ? room : 0 } }, t("Climate Daily", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true, padding: { leading: 8 } }), sign && Spacer({ minLength: 8 }), sign);
 const foot = wide => HStack({ ...WIDE, height: 14 }, fine("© Alaa Al Khourdajie", LEFT), wide && fine("Data: ECMWF, NOAA, NSIDC, IGCC", { fixedSize: true }));
 
 // WORDS
@@ -127,17 +132,18 @@ const heads = ([w1, w2, wb]) => HStack({ ...WIDE, height: 14 }, fine("Latest", L
 
 widget = {
   layout: 2,
-  initialState: { data: null, info: null },
+  initialState: { data: null, info: null, tap: null },
   refreshMinutes: 360,
   async load(ctx) {
-    const r = await fetch(DATA); if (!r.ok) throw new Error("HTTP " + r.status + " for the data file");
+    // GitHub lets a phone keep the file for five minutes. The minute in the address makes a tap on the arrow read it anew
+    const r = await fetch(DATA + "?" + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error("HTTP " + r.status + " for the data file");
     const data = JSON.parse(await r.text()); if (!data.daily || !data.rows) throw new Error("no climate data in the file");
-    ctx.state.data = data; ctx.state.info = null;
+    ctx.state.data = data; ctx.state.info = null; ctx.state.tap = null;
   },
   leftOut: { small: ["refresh", "explain"], medium: ["explain"] },
   actions: {
-    async refresh(ctx) { await widget.load(ctx); },
-    explain(ctx, args) { ctx.state.info = args && args.side ? { f: ctx.family, side: args.side } : null; },   // turns this size over to one of the three sides behind the i, and back
+    async refresh(ctx) { let ok = true; try { await widget.load(ctx); } catch (error) { ok = false; } ctx.state.tap = { f: ctx.family, at: ctx.now, ok }; },   // reads the file anew, and keeps the time of the tap and whether the file came
+    explain(ctx, args) { ctx.state.info = args && args.side ? { f: ctx.family, side: args.side } : null; ctx.state.tap = null; },   // turns this size over to one of the three sides behind the i, and back
   },
 
   render(ctx) {
@@ -149,13 +155,13 @@ widget = {
     if (f === "medium") {
       const left = 106, since = (r, name) => ({ ...r, name, v: r.cells[1].w }), C = data.rows.co2;
       const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), ctx.locale, MONTH) : "" }];
-      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(date, 15), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
+      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(date, 15, looked(ctx), 32), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
         VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
         VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), again());
     }
     const side = s.info && s.info.f === f ? s.info.side : null; if (side) return ZStack({ ...ROOT, align: "topTrailing" }, info(data, ctx, f, side), tools(true));
     const over = T.over + (T.over === 1 ? " day" : " days") + " over " + HIGH + "° in " + T.year;
-    const top = [title(date, 17), HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
+    const top = [title(date, 17, looked(ctx), 66), HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
     const chart = (ph, font, over, under) => VStack({ align: "leading", spacing: 0, padding: { top: over }, height: ph + over + 20, maxWidth: "infinity", frameAlign: "topLeading" }, plot(T, cw, ph, 10, 1, font, ctx), under), key = [swatch(), fine("Record since 1940", { fixedSize: true, padding: { leading: 5 } })];   // over: room for the words over the chart
     if (f === "large") {
       const cols = [43, 45, 45], rows = [R.air, R.human, R.enso, R.sea, { ...R.north, name: "Arctic ice" }, R.co2, { ...R.rise, name: "Since 2020" }], ph = ch - 22 - 52 - 36 - 18 - rows.length * 18 - 15;
