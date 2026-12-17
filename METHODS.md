@@ -64,7 +64,7 @@
 
 **Globe.** The air temperature is ERA5's difference from the mean of 1991–2020 for the same calendar month, which takes the seasons out. ECMWF's offset to 1850–1900 is not used for this step. It changes with the season, from 0.96 °C in January to 0.80 °C in July, while human-caused warming is given for whole years. The human-caused warming of each month is interpolated between annual values and continues from the last year at the pace of the last ten. The mean of 1991–2020 is set to zero. Measuring from a single earlier year would add the state of ENSO in that year.
 
-**The equator** shows the winds of three boxes (135°E–180°, 175°W–140°W, 135°W–120°W) and the relative sea surface of the regions Niño 4, 3.4, 3 and 1+2.
+**The equator** shows the winds of three boxes (135°E–180°, 175°W–140°W, 135°W–120°W) and the relative sea surface of the regions Niño 4, 3.4, 3 and 1+2. The regions come from NOAA's OISST v2.1 and the index from ERSSTv6, so their values for Niño 3.4 can differ slightly.
 
 ## What was left out
 

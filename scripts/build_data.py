@@ -58,8 +58,8 @@ SOURCES = {
 # Published values that no provider offers as a data file with a lasting address. They change once a year: see
 # "Once a year" in METHODS.md, which also gives the arithmetic.
 FIXED = {
-    # Copernicus Marine Service, global mean surface pH 1985-2024: 8.11 to 8.04, trend -0.0017 a year
-    "ocean_ph": {"value": 8.04, "decade": -0.017, "since": -0.07, "end": "2024"},
+    # Copernicus Marine Service, global mean surface pH 1985-2025: 8.11 to 8.04, trend -0.0017 a year
+    "ocean_ph": {"value": 8.04, "decade": -0.017, "since": -0.07, "end": "2025"},
     # WGMS through C3S: 9,582 Gt lost from 1975 to 2025, with 362.5 Gt for 1 mm of sea level
     "glaciers": {"decade": 8.3, "since": 26.4, "end": "2025"},
     # IMBIE, Otosaka et al. (2026): 11,309 +- 565 Gt lost from 1979 to 2023. The decade is from the series at C3S

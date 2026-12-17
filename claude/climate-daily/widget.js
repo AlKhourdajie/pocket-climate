@@ -78,7 +78,7 @@ const methodsOf = (data, ctx, f) => {
   const R = data.rows, H = R.human_caused, to = R.air ? ", to " + say(dayOf(R.air.end), ctx.locale, { month: "short", year: "numeric" }) : "";
   return [
     ["Air", "ERA5, ECMWF and C3S" + to, true], ["Line and record", "ERA5, ECMWF and C3S, latest day preliminary", true], ["Human-caused", "IGCC" + (H && H.likely_range ? ", likely range " + H.likely_range.join("–") + " °C" : ""), true],
-    ["ENSO", "NOAA, relative Niño 3.4 (RONI), three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend of 1985–2024"],
+    ["ENSO", "NOAA, relative Niño 3.4 (RONI), three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
     [f === "large" ? "Arctic ice" : "Sea ice", "NSIDC, extent, 365-day mean", true], ["Glacier loss", "WGMS and C3S, 9,582 Gt"], ["Ice sheet loss", "IMBIE 2026, 11,309 ± 565 Gt"], ["CO₂", "NOAA, global, season removed. Earlier years: IGCC", true],
     ["C1 IMPs", "LD, Ren and SP of IPCC AR6. Rates: Met Office", true], ["Methane", "IGCC, global mean"], ["IGCC", "Indicators of Global Climate Change, Forster et al. 2026", true],
   ];

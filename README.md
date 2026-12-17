@@ -94,7 +94,7 @@ Keep the design, the words, every size, the Lock Screen, the tabs behind the i a
 | Small | Headline and the last 12 months | Headline, class and outlook | |
 | Medium | The same, with the range of the year, human-caused warming, ENSO and CO₂ | The same, with the latest value of each step | |
 | Large | Headline, chart and seven quantities. The i opens the explanations | Headline and five steps. The i opens the explanations | |
-| Extra large | The whole table of 14 quantities | The equator and all six steps | iOS or iPadOS 27 |
+| Extra large | The whole table of 14 quantities | The equator and all six steps | iOS 27, or iPadOS 27 with the Scriptable edition |
 | Extra large on an iPad, landscape | Scriptable edition | Both editions | |
 | Lock Screen | Rectangle, circle and top line | Rectangle, circle and top line | |
 

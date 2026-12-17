@@ -480,7 +480,7 @@ const methods = (large, D) => [
   ["Sea surface", "ERA5, 60° S–60° N"],
   ["Ocean heat", "IGCC, full depth"],
   ["Sea level", "IGCC, global mean", true],
-  ["Ocean pH", "Copernicus Marine, decade from the trend of 1985–2024"],
+  ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
   [large ? "Arctic ice" : "Sea ice", "NSIDC, extent, 365-day mean", true],
   ["Glacier loss", "WGMS and C3S, 9,582 Gt"],
   ["Ice sheet loss", "IMBIE 2026, 11,309 ± 565 Gt"],
