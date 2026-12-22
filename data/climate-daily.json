@@ -1,7 +1,7 @@
 {
  "card": "Climate Daily",
  "about": "https://github.com/AlKhourdajie/pocket-climate",
- "made": "2026-12-22T07:56Z",
+ "made": "2026-12-22T12:57Z",
  "daily": {
   "unit": "°C above 1850–1900",
   "source": "ERA5, ECMWF and C3S, latest day preliminary",
@@ -25,8 +25,8 @@
   "ocean_heat": {"name": "Ocean heat", "unit": "ZJ", "decade": 144.94313, "since": 537.81757, "start": "1971", "end": "2025", "source": "IGCC, Forster et al. (2026)"},
   "sea_level": {"name": "Sea level", "unit": "mm", "decade": 40.41541, "since": 229.57119, "start": "1901", "end": "2025", "source": "IGCC, Forster et al. (2026)"},
   "ocean_ph": {"name": "Ocean pH", "unit": "", "value": 8.04, "decade": -0.017, "since": -0.07, "start": "1985", "end": "2025", "source": "Copernicus Marine Service"},
-  "arctic": {"name": "Arctic sea ice", "unit": "million km²", "value": 10.17234, "decade": -0.35473, "since": -2.00004, "start": "1980s", "end": "2026-12-20", "source": "NSIDC"},
-  "antarctic": {"name": "Antarctic sea ice", "unit": "million km²", "value": 10.66891, "decade": -1.20019, "since": -0.75282, "start": "1980s", "end": "2026-12-20", "source": "NSIDC"},
+  "arctic": {"name": "Arctic sea ice", "unit": "million km²", "value": 10.17236, "decade": -0.35473, "since": -2.00003, "start": "1980s", "end": "2026-12-21", "source": "NSIDC"},
+  "antarctic": {"name": "Antarctic sea ice", "unit": "million km²", "value": 10.66702, "decade": -1.20019, "since": -0.7547, "start": "1980s", "end": "2026-12-21", "source": "NSIDC"},
   "glaciers": {"name": "Glacier loss", "unit": "mm of sea level", "decade": 8.3, "since": 26.4, "start": "1975", "end": "2025", "source": "WGMS and C3S"},
   "ice_sheets": {"name": "Ice sheet loss", "unit": "mm of sea level", "decade": 12.1, "since": 31.4, "start": "1979", "end": "2023", "source": "IMBIE, Otosaka et al. (2026)"},
   "co2": {"name": "CO₂", "unit": "ppm", "value": 428.57, "decade": 23.801, "since": 138.54269, "start": "1850–1900", "end": "2026-12-20", "source": "NOAA GML, with IGCC for earlier years"},
