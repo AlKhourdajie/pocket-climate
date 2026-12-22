@@ -1,7 +1,7 @@
 {
  "card": "Climate Daily",
  "about": "https://github.com/AlKhourdajie/pocket-climate",
- "made": "2026-12-22T12:57Z",
+ "made": "2026-12-22T17:12Z",
  "daily": {
   "unit": "°C above 1850–1900",
   "source": "ERA5, ECMWF and C3S, latest day preliminary",
@@ -29,8 +29,8 @@
   "antarctic": {"name": "Antarctic sea ice", "unit": "million km²", "value": 10.66702, "decade": -1.20019, "since": -0.7547, "start": "1980s", "end": "2026-12-21", "source": "NSIDC"},
   "glaciers": {"name": "Glacier loss", "unit": "mm of sea level", "decade": 8.3, "since": 26.4, "start": "1975", "end": "2025", "source": "WGMS and C3S"},
   "ice_sheets": {"name": "Ice sheet loss", "unit": "mm of sea level", "decade": 12.1, "since": 31.4, "start": "1979", "end": "2023", "source": "IMBIE, Otosaka et al. (2026)"},
-  "co2": {"name": "CO₂", "unit": "ppm", "value": 428.57, "decade": 23.801, "since": 138.54269, "start": "1850–1900", "end": "2026-12-20", "source": "NOAA GML, with IGCC for earlier years"},
-  "co2_since_2020": {"name": "CO₂ since 2020", "unit": "ppm", "value": 17.315, "start": "2020", "end": "2026-12-20", "pathways_2020_2030": [13, 18], "source": "NOAA GML and IGCC"},
+  "co2": {"name": "CO₂", "unit": "ppm", "value": 428.56, "decade": 23.801, "since": 138.53269, "start": "1850–1900", "end": "2026-12-20", "source": "NOAA GML, with IGCC for earlier years"},
+  "co2_since_2020": {"name": "CO₂ since 2020", "unit": "ppm", "value": 17.305, "start": "2020", "end": "2026-12-20", "pathways_2020_2030": [13, 18], "source": "NOAA GML and IGCC"},
   "methane": {"name": "Methane", "unit": "ppb", "value": 1936.31055, "decade": 86.9055, "since": 1075.93272, "start": "1850–1900", "end": "2025", "source": "IGCC, Forster et al. (2026)"}
  }
 }
