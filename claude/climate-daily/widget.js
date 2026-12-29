@@ -2,7 +2,7 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the repository
 // makes several times a day from the providers' own files. METHODS.md describes each number. Anomalies are in degrees Celsius, as in the science.
-const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/climate-daily.json", HOME = "https://github.com/AlKhourdajie/pocket-climate";
+const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/climate-daily.json", HOME = "https://github.com/AlKhourdajie/pocket-climate", VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/daily-views/climate-daily/";
 const LIMIT = 1.5, HIGH = 2, STEP = 4;       // the two limits of the Paris Agreement. The line has a point for every fourth day, and one each for the highest and the lowest day
 
 // DATES: days since 1970. A month as 2026-11 stands for its 15th
@@ -29,7 +29,9 @@ const second = (s, font = 13, o = {}) => t(s, font, "regular", { color: GRAY, ..
 const right = (s, width, font, o = {}) => t(s, font, "regular", { width, frameAlign: "trailing", monospacedDigit: true, ...o });
 const icon = (name, label) => Icon(name, { label, font: 17, style: "bold", color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" });
 const again = () => Button({ action: "refresh" }, icon("arrow-clockwise", "Refresh"));
-const tools = (open, post) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8 }, Link(post, icon("export", "Share these numbers")), Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
+// The picture of a view, drawn with the same data. No pictures yet for new data: no share
+const share = (data, view) => data.views && Link(VIEWS + data.views + "/" + view + ".png", icon("export", "Share this view"));
+const tools = (open, shared) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8 }, shared, Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
 // The three sides behind the i: how to read the card, what each quantity is, and how it is made
 const tabs = side => HStack({ spacing: 12, height: 32, align: "top" }, [["read", "Read", 36], ["meaning", "Meaning", 62], ["methods", "Methods", 64]].map(([id, word, w]) => {
   const on = id === side, label = VStack({ align: "leading", spacing: 3, width: w + 8, height: 32, frameAlign: "topLeading" }, t(word, 15, on ? "semibold" : "regular", { color: on ? INK : GRAY }), Rectangle({ fill: RUST, width: w, height: 2, hidden: !on }));
@@ -64,17 +66,13 @@ const rowsOf = (data, ctx) => {
     ch4: row("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
 };
-// The address of a new Bluesky post with the numbers on show, under Bluesky's limit of 300 characters. It opens as a draft: nothing is published before the person taps Post
-const postOf = (T, R) => "https://bsky.app/intent/compose?text=" + encodeURIComponent([
-  "Global air temperature on " + say(T.day, FULL_DATE) + ": " + signed(T.now, 2) + " °C above 1850–1900, " + (T.record - T.now < 0.005 ? "a record for the date" : (T.record - T.now).toFixed(2) + " °C off the record for the date"),
-  "Last 12 months: " + R.air.cells[1].w + " °C. Human-caused: " + R.human.cells[1].w + " °C (" + R.human.date + ")", "ENSO (RONI): " + R.enso.v + " °C, " + R.enso.tail, "CO₂: " + R.co2.v + " ppm", HOME].join("\n"));
 // How to read the card: name, words, and true if the large size has room for it
 const readOf = () => [
   ["Headline", "Global air temperature of the latest day, above 1850–1900", true], ["Red line", "The last 12 months"], ["Grey area", "Record for the date since 1940. Red above it is a new record", true],
   ["1.5° and 2°", "Paris Agreement limits, for averages over about 20 years", true], ["Latest", "Newest value and the end of its period. Air, sea surface and sea ice are 12-month means, which removes the seasons"],
   ["Decade", "Mean of the last ten full years less the ten before. Weather and most of ENSO average out", true], ["1850–1900", "Change since then. Brackets mark a later start", true],
   ["Colours", "Red: as expected from rising CO₂. Blue: the opposite", true], ["C1 IMPs", "Three IPCC pathways to 1.5 °C, with CO₂ up by 13–18 ppm from 2020 to 2030", true],
-  ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"], ["Share", "Opens a draft post on Bluesky with the main numbers on show"],
+  ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"], ["Share", "Opens a picture of this view to send or save"],
 ];
 // What each quantity is, whatever its value is now. After Forster et al. 2026, IPCC AR6 WGI (ocean heat, sea level, gases), NSIDC (extent: at least 15% ice) and Copernicus Marine (pH)
 const meaningOf = f => [
@@ -161,23 +159,23 @@ widget = {
     if (f === "medium") {
       const left = 106, since = (r, name) => ({ ...r, name, v: r.cells[1].w }), C = data.rows.co2;
       const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), MONTH) : "" }];
-      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(date, 15, looked(ctx), 32), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
+      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(looked(ctx) ? short : date, 15, looked(ctx), 64), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
         VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28, { width: left, frameAlign: "leading", minScale: 0.8 }), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
-        VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), again());
+        VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), HStack({ spacing: 8 }, share(data, "medium"), again()));
     }
     const side = s.info && s.info.f === f ? s.info.side : null; if (side) return ZStack({ ...ROOT, align: "topTrailing" }, info(data, ctx, f, side), tools(true));
     const over = T.over + (T.over === 1 ? " day" : " days") + " over " + HIGH + "° in " + T.year;
-    const post = postOf(T, R), sign = looked(ctx), top = [title(sign ? short : date, 17, sign, 104),HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
+    const sign = looked(ctx), top = [title(sign ? short : date, 17, sign, 104),HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
     const chart = (ph, font, over, under) => VStack({ align: "leading", spacing: 0, padding: { top: over }, height: ph + over + 20, maxWidth: "infinity", frameAlign: "topLeading" }, plot(T, cw, ph, 10, 1, font, ctx), under), key = [swatch(), fine("Record since 1940", { fixedSize: true, padding: { leading: 5 } })];   // over: room for the words over the chart
     if (f === "large") {
       const cols = [43, 45, 45], rows = [R.air, R.human, R.enso, R.sea, { ...R.north, name: "Arctic ice" }, R.co2, { ...R.rise, name: "Since 2020" }], ph = ch - 22 - 52 - 36 - 18 - rows.length * 18 - 15;
       return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, 13, 16, HStack({ ...WIDE, height: 16, margin: { top: 4 } }, fine(say(T.day - 364, { month: "short", year: "numeric" }), LEFT), key, fine(short, { ...LEFT, frameAlign: "trailing" }))),
-        VStack({ margin: { top: 4 } }, heads(cols)), rows.map(r => line(r, 13, 18, cols)), Spacer({ minLength: 0 }), foot(true)), tools(false, post));
+        VStack({ margin: { top: 4 } }, heads(cols)), rows.map(r => line(r, 13, 18, cols)), Spacer({ minLength: 0 }), foot(true)), tools(false, share(data, "large")));
     }
     // extra large: the whole table, in four groups: heat of the air, ocean, ice, gases
     const cols = [36, 42, 45], parts = [[R.air, R.human, R.enso], [R.top, R.heat, R.sea, R.ph], [R.north, R.south, R.glaciers, R.sheets], [R.co2, R.rise, R.ch4]], ph = ch - 22 - 52 - 34 - 14 - 22 - 14 * 17 - 4 * 7 - 20;
     return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, SMALL, 14, scale(T, cw, 10, ctx)), HStack({ ...WIDE, height: 14 }, key, fine(over, { ...LEFT, frameAlign: "trailing" })),
-      VStack({ margin: { top: 8 } }, heads(cols)), parts.map(p => VStack(WIDE, rule(), p.map(r => line(r, SMALL, 17, cols)))), Spacer({ minLength: 0 }), foot(true)), tools(false, post));
+      VStack({ margin: { top: 8 } }, heads(cols)), parts.map(p => VStack(WIDE, rule(), p.map(r => line(r, SMALL, 17, cols)))), Spacer({ minLength: 0 }), foot(true)), tools(false, share(data, "extra-large")));
   },
 
   // Lock Screen: iOS takes all colour away

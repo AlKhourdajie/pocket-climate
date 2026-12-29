@@ -93,7 +93,7 @@ Keep the design, the words, every size, the Lock Screen, the tabs behind the i a
 |---|---|---|---|
 | Small | Headline and the last 12 months | Headline, class and outlook | |
 | Medium | The same, with the range of the year, human-caused warming, ENSO and CO₂ | The same, with the latest value of each step | |
-| Large | Headline, chart and seven quantities. The i opens the explanations, and the share button a draft post | Headline and five steps. The i opens the explanations, and the share button a picture | |
+| Large | Headline, chart and seven quantities. The i opens the explanations, and the share button a picture | Headline and five steps. The i opens the explanations, and the share button a picture | |
 | Extra large | The whole table of 14 quantities | The equator and all six steps | iOS 27, or iPadOS 27 with the Scriptable edition |
 | Extra large on an iPad, landscape | Scriptable edition | Both editions | |
 | Lock Screen | Rectangle, circle and top line | Rectangle, circle and top line | |
@@ -125,13 +125,13 @@ The i in the large and extra large sizes opens the explanations on the card itse
 Two choices matter for the reading.
 
 - **Comparisons average out noise.** The column Decade gives the mean of the last ten full years less the mean of the ten years before. Every value of ENSO Story is a three-month mean, as in NOAA's official index.
-- **ENSO is measured against the rest of the tropics.** Both cards use RONI, NOAA's Relative Oceanic Niño Index. It takes the mean of the whole tropics away from the anomaly of the Niño 3.4 region, which removes the background warming of the tropical ocean. It reads lower than ONI at present. [METHODS.md](METHODS.md) explains the difference.
+- **ENSO is measured against the rest of the tropics.** Both cards use RONI, NOAA's Relative Oceanic Niño Index. It takes the mean of the whole tropics away from the anomaly of the Niño 3.4 region, which removes the background warming of the tropical ocean. ENSO Story shows the plain index of the region, ONI, beside it under the name Niño 3.4. [METHODS.md](METHODS.md) explains the difference.
 
 ## Share a card
 
-**ENSO Story** opens a picture of the view on the card, in the browser. From there the share button of the phone posts, sends or saves it. The medium, large and extra large sizes have the button, and the table of the strongest events has the line **Share this view**. Each picture carries its months and its credits. Its address keeps showing the same data after the card has moved on. The pictures are in [views](views).
+The share button opens a picture of the view on the card, in the browser. There the share button of the phone sends it to any app, such as WhatsApp, Mail, LinkedIn or Bluesky, or saves it to Photos. The medium, large and extra large sizes have the button, and the table of the strongest events in ENSO Story has the line **Share this view**. Each picture carries its date and its credits.
 
-**Climate Daily** opens a draft post on Bluesky from the large and extra large sizes. It holds the main numbers on show, their date and the address of this repository. Nothing is published before you tap Post. Take a screenshot to add a picture.
+Share the picture itself where you can. An address of ENSO Story keeps showing the same data after the card has moved on, and one of Climate Daily does so for about a month. The pictures are in [views](views) and on the branch [daily-views](https://github.com/AlKhourdajie/pocket-climate/tree/daily-views).
 
 ## How it works
 
@@ -142,7 +142,7 @@ A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build
 | [data/climate-daily.json](data/climate-daily.json) | The last 365 days with the record for each date, and 14 quantities with their change |
 | [data/enso-story.json](data/enso-story.json) | Six steps over 28 months, the strongest events, NOAA's outlook and the equator |
 
-When the data of ENSO Story change, [draw_views.py](scripts/draw_views.py) draws the pictures to share.
+When the data change, [draw_views.py](scripts/draw_views.py) draws the pictures to share.
 
 You are welcome to use these files. Please cite the original providers, as listed in [CREDITS.md](CREDITS.md).
 

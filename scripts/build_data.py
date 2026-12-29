@@ -45,6 +45,7 @@ SOURCES = {
     "arctic": NSIDC + "north/daily/data/N_seaice_extent_daily_v4.0.csv",
     "antarctic": NSIDC + "south/daily/data/S_seaice_extent_daily_v4.0.csv",
     "roni": CPC + "data/indices/Rnino34.ascii.txt",       # the monthly values of the relative index, whose three-month means are RONI
+    "oni": CPC + "data/indices/oni.ascii.txt",               # the plain index of the region Nino 3.4, already means of three months
     "outlook": CPC + "products/analysis_monitoring/enso/roni/outlook/",
     "trade_winds": CPC + "data/indices/cpac850",
     "winds_west": CPC + "data/indices/wpac850",
@@ -95,6 +96,7 @@ STEPS = {
     "trade_winds": ("Trade winds", "m/s", -1, "NOAA CPC", (-25, 25)),
     "warm_water": ("Warm water", "°C", 1, "NOAA CPC", (-4, 4)),
     "nino34": ("RONI", "°C", 1, "NOAA CPC", (-4, 4)),
+    "oni": ("Niño 3.4 (ONI)", "°C", 1, "NOAA CPC", (-4, 4)),
     "rain_clouds": ("Rain clouds", "W/m²", -1, "NOAA CPC", (-90, 60)),
     "pressure": ("Pressure", "SOI", -1, "NOAA CPC", (-6, 6)),
     "globe": ("Globe", "°C", 1, "ERA5 less human-caused warming (IGCC)", (-1.5, 1.5)),
@@ -410,10 +412,20 @@ def outlook(html, near):
             "high": [v[6] for v in values], "issued": issued[1] if issued else None, "source": "NOAA CPC"}
 
 
-def step(name, series, first, event, tops):
-    """One step of the story: its latest value, its trace over 28 months, and the strongest events beside it."""
+SEASONS = "DJF JFM FMA MAM AMJ MJJ JJA JAS ASO SON OND NDJ".split()
+
+
+def oceanic(text):
+    """NOAA's Oceanic Nino Index by the middle month of its seasons: DJF 1950 stands for January 1950."""
+    rows = [line.split() for line in text.splitlines()]
+    return {month(int(r[1]), SEASONS.index(r[0]) + 1): float(r[3]) for r in rows if len(r) == 4 and r[0] in SEASONS and float(r[3]) > -90}
+
+
+def step(name, series, first, event, tops, smooth=three):
+    """One step of the story: its latest value, its trace over 28 months, and the strongest events beside it. smooth=dict
+    takes a series that is made of three-month means already."""
     title, unit, side, source, (low, high) = STEPS[name]
-    q = three(series)
+    q = smooth(series)
     last = min(max(q), first + BACK)
     if last < first + BACK - 4:
         raise ValueError(f"{name} stopped in {say(max(series))}")
@@ -488,9 +500,9 @@ def enso_story(get, old, warn):
     now, first = unsay(out["latest"]["centre"]), unsay(out["first"])
     kept = {k: s for k, s in (old.get("steps") or {}).items() if k in STEPS and unsay(s["centre"]) >= now - 4}
 
-    def put(name, read):
+    def put(name, read, **how):
         try:
-            kept[name] = step(name, read(), first, out["event"], out["strongest"])
+            kept[name] = step(name, read(), first, out["event"], out["strongest"], **how)
         except Exception as error:
             warn(name, error)
 
@@ -498,6 +510,7 @@ def enso_story(get, old, warn):
     put("warm_water", lambda: columns(get("warm_water"), 2))
     if nino:
         put("nino34", lambda: nino)
+    put("oni", lambda: oceanic(get("oni")), smooth=dict)
     put("rain_clouds", lambda: columns(get("rain_clouds"), 2))
     put("pressure", lambda: block(get("pressure"), "STANDARDIZED"))
     # the difference from 1991-2020: the offset to 1850-1900 changes with the season, and human-caused warming does not

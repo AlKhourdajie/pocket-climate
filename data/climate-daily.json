@@ -2,6 +2,7 @@
  "card": "Climate Daily",
  "about": "https://github.com/AlKhourdajie/pocket-climate",
  "made": "2026-12-29T08:48Z",
+ "views": "2026-12-29-0848",
  "daily": {
   "unit": "°C above 1850–1900",
   "source": "ERA5, ECMWF and C3S, latest day preliminary",

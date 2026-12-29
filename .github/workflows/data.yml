@@ -38,10 +38,14 @@ jobs:
         if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}
         continue-on-error: true
         run: |
-          if grep -q '^ "views":' data/enso-story.json; then echo "The views are there"; exit 0; fi
+          missing() { ! grep -q '^ "views":' "data/$1.json"; }
+          if ! missing enso-story && ! missing climate-daily; then echo "The views are there"; exit 0; fi
           sudo apt-get update -q && sudo apt-get install -qy fonts-inter
           pip install -q playwright pillow
-          python scripts/draw_views.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if missing climate-daily; then python scripts/draw_views.py --daily || echo "::warning title=No new views of Climate Daily::The next run tries again"; fi
+          if missing enso-story; then python scripts/draw_views.py; fi
 
       - name: Save the numbers
         if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}   # also when a source is late: the others go on

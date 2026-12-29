@@ -44,6 +44,11 @@ class Files(unittest.TestCase):
         for path in ("scriptable/ENSO Story.js", "claude/enso-story/widget.js"):
             offered = set(re.findall(r'"(medium|ipad|(?:extra-)?large(?:-events)?)"', text(path)))
             self.assertEqual(offered, drawn, path)
+        daily = set(re.findall(r'^    "([\w-]+)": "Climate Daily, ', text("scripts/draw_views.py"), re.M))
+        for path in ("scriptable/Climate Daily.js", "claude/climate-daily/widget.js"):
+            offered = set(re.findall(r'"(medium|ipad|(?:extra-)?large)"', text(path)))
+            self.assertLessEqual({"medium", "large", "extra-large"}, offered, path)
+            self.assertLessEqual(offered, daily, path)
         if folder:                                     # new data have no pictures until draw_views.py has run
             self.assertEqual({p.stem for p in (HOME / "views" / folder[1]).glob("*.png")}, drawn)
 

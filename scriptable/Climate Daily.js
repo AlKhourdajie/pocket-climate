@@ -8,7 +8,8 @@
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
 const FILE = "climate-daily.json",
   TITLE = "Climate Daily",
-  FOOT = "Data: ECMWF, NOAA, NSIDC, IGCC";
+  FOOT = "Data: ECMWF, NOAA, NSIDC, IGCC",
+  VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/daily-views/climate-daily/";
 const TABS = [
   ["read", "Read", 36],
   ["meaning", "Meaning", 62],
@@ -176,7 +177,7 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-// post: what the share button opens, a post with the numbers on show or a picture of the view. aside: what a tap found stands elsewhere on the card
+// post: what the share button opens, a picture of the view. aside: what a tap found stands elsewhere on the card
 const masthead = (parent, w, date, size, tools, post, aside) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
@@ -405,30 +406,6 @@ const rowsOf = (D) => {
     ch4: make("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
 };
-// The address of a new Bluesky post with the numbers on show, under Bluesky's limit of 300 characters. It opens as a draft: nothing is published before the person taps Post
-const postOf = (D, R) => {
-  const last = dayOf(D.last),
-    off = D.record_now - D.now;
-  return (
-    "https://bsky.app/intent/compose?text=" +
-    encodeURIComponent(
-      [
-        "Global air temperature on " +
-          sayDay(last) +
-          " " +
-          partsOf(last).y +
-          ": " +
-          signed(D.now, 2) +
-          " °C above 1850–1900, " +
-          (off < 0.005 ? "a record for the date" : off.toFixed(2) + " °C off the record for the date"),
-        "Last 12 months: " + R.air.cells[1][0] + " °C. Human-caused: " + R.human.cells[1][0] + " °C (" + R.human.date + ")",
-        "ENSO (RONI): " + R.enso.v + " °C, " + R.enso.tail,
-        "CO₂: " + R.co2.v + " ppm",
-        HOME,
-      ].join("\n"),
-    )
-  );
-};
 // The widths of the columns: the change of a decade, the change since 1850–1900, and the brackets
 const COLUMNS = [42, 45, 46];
 const line = (parent, w, r, size, h) => {
@@ -496,7 +473,7 @@ const read = () => [
   ["Colours", "Red: as expected from rising CO₂. Blue: the opposite", true],
   ["C1 IMPs", "Three IPCC pathways to 1.5 °C, with CO₂ up by 13–18 ppm from 2020 to 2030", true],
   ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"],
-  ["Share", "Opens a draft post on Bluesky with the main numbers on show"],
+  ["Share", "Opens a picture of this view to send or save"],
 ];
 const meaning = (large) => [
   ["Air", "Surface air worldwide. ENSO still moves a 12-month mean", true],
@@ -631,7 +608,9 @@ const build = (w, family, cw, ch, data, side) => {
     last = dayOf(D.last),
     date = sayDay(last) + " " + partsOf(last).y,
     off = D.record_now - D.now,
-    record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record";
+    record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record",
+    // The picture of a view, drawn with the same data. No pictures yet for new data: no share
+    share = (view) => (data.views ? VIEWS + data.views + "/" + view + ".png" : null);
   const body = column(w, cw, ch),
     hero = (parent, size) => put(parent, signed(D.now, 2) + "°C", size, RUST, "bold"),
     key = (parent, words, W = cw) => {
@@ -674,7 +653,7 @@ const build = (w, family, cw, ch, data, side) => {
     const part = 112 * k,
       rest = cw - part - 8 * k,
       h = ch - 35 * k;
-    masthead(body, cw, date, 15);
+    masthead(body, cw, date, 15, false, share("medium"));
     const s = body.addStack(),
       left = column(s, part, h);
     s.addSpacer(8 * k);
@@ -715,8 +694,7 @@ const build = (w, family, cw, ch, data, side) => {
         if (i || groups.length > 1) rule(parent, W);
         g.forEach((r) => line(parent, W, r, size, h));
       });
-  const post = postOf(D, R),
-    dated = asked ? sayDay(last) : date; // the time of the reading needs the room of the year
+  const dated = asked ? sayDay(last) : date; // the time of the reading needs the room of the year
   const top = (parent) => {
     const s = row(parent, W, 50 * k);
     hero(s, 34);
@@ -745,7 +723,7 @@ const build = (w, family, cw, ch, data, side) => {
       room = (n) => ch - (26 + 50 + 15 + 4 + 15 + n * 18 + 14 + 6) * k;
     if (room(7) < 54 * k) rows.pop();
     const h = room(rows.length); // a short screen has a row less
-    masthead(body, cw, dated, 17, true, post);
+    masthead(body, cw, dated, 17, true, share(wide ? "ipad" : family === "large" ? "large" : "extra-large"));
     top(body);
     picture(body, chart(D, cw, h, { words: 13 }), cw, h);
     key(body, over);
@@ -756,7 +734,7 @@ const build = (w, family, cw, ch, data, side) => {
     return foot(body, cw, true);
   }
   if (wide) {
-    masthead(body, cw, dated, 17, true, post);
+    masthead(body, cw, dated, 17, true, share(wide ? "ipad" : family === "large" ? "large" : "extra-large"));
     const s = body.addStack(),
       h = ch - 42 * k,
       left = column(s, W, h);
@@ -772,7 +750,7 @@ const build = (w, family, cw, ch, data, side) => {
     return foot(body, cw, true);
   }
   const h = ch - (26 + 50 + 15 + 8 + 15 + 14 * 17 + 4 * 7 + 14 + 8) * k;
-  masthead(body, cw, dated, 17, true, post);
+  masthead(body, cw, dated, 17, true, share(wide ? "ipad" : family === "large" ? "large" : "extra-large"));
   top(body);
   picture(body, chart(D, cw, h, { words: 11, months: true }), cw, h);
   key(body, over);

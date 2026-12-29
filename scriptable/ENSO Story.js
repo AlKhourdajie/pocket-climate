@@ -178,7 +178,7 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-// post: what the share button opens, a post with the numbers on show or a picture of the view. aside: what a tap found stands elsewhere on the card
+// post: what the share button opens, a picture of the view. aside: what a tap found stands elsewhere on the card
 const masthead = (parent, w, date, size, tools, post, aside) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
@@ -359,7 +359,7 @@ const classOf = (x) => {
   const v = Math.round(Math.abs(x) * 10) / 10;
   return v >= 2 ? "very strong" : v >= 1.5 ? "strong" : v >= 1 ? "moderate" : "weak";
 };
-// The steps in their order: key, name, digits, unit, and true if the large size has it. The file's key nino34 holds RONI, NOAA's relative index. Niño 3.4 is the region
+// The steps in their order: key, name, digits, unit, and true if the large size has it. The file's key nino34 holds RONI, NOAA's relative index. Niño 3.4 is the region, and ONI its plain index, which stands beside RONI
 const STEPS = [
   ["trade_winds", "Trade winds", 1, "m/s", true],
   ["warm_water", "Warm water", 1, "°C", true],
@@ -368,6 +368,15 @@ const STEPS = [
   ["pressure", "Pressure", 1, "SOI"],
   ["globe", "Globe", 2, "°C", true],
 ];
+const ONI = ["oni", "Niño 3.4 (ONI)", 1, "°C", true],
+  tableOf = (s, large) =>
+    STEPS.filter((q) => !large || q[4]).flatMap((q) => (q[0] === "nino34" && s.steps.oni ? [q, ONI] : [q]));
+// ONI for the same months as RONI, or nothing while it is a month behind
+const plainOf = (s) => {
+  const a = s.steps.nino34,
+    b = s.steps.oni;
+  return a && b && a.m === b.m ? b : null;
+};
 const full = (r, n, unit) => (!r ? "–" : unit === "SOI" ? "SOI " + signed(r.v, n) : signed(r.v, n) + " " + unit);
 // The data as the drawing wants them: every trace turned so that up is the El Niño side. lamp: 1 or -1 if a step is far from normal on one side. The sea surface is judged by the value as shown, as its class is
 const storyOf = (d) => {
@@ -438,7 +447,7 @@ const meaning = () => [
   ["Trade winds", "Hold warm water in the west. Weaker in El Niño, stronger in La Niña", true],
   ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true],
   ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true],
-  ["Niño 3.4", "The region, 5° N–5° S, 170–120° W. Its plain index, ONI, includes background warming"],
+  ["Niño 3.4", "The plain index of the region 5° N–5° S, 170–120° W, ONI. It includes background warming"],
   ["Rain clouds", "Heat that leaves for space near 180°. Tall rain clouds reduce it", true],
   ["Pressure", "Tahiti less Darwin. Low in El Niño, high in La Niña"],
   ["Globe", "Air temperature above the human-caused level. ENSO drives much of this swing", true],
@@ -447,6 +456,7 @@ const meaning = () => [
 ];
 const methods = (s) => [
   ["RONI", "NOAA, Relative Oceanic Niño Index, ERSSTv6, against 1991–2020", true],
+  ["Niño 3.4", "NOAA, ONI, against moving 30-year periods"],
   ["Outlook", "NOAA, official RONI outlook" + (s.far && s.far.issued ? ", " + s.far.issued : ""), true],
   ["Trade winds", "NOAA, 850 hPa, 175–140° W. New reanalysis since March 2026", true],
   ["Warm water", "NOAA, 130° E–80° W, against 1981–2010", true],
@@ -465,7 +475,7 @@ const events = (parent, w, s, large, h, both) => {
       put(top, title, 13, INK, "semibold");
       top.addSpacer();
       [first, ...years].forEach((y, i) => cell(top, y, 45 * k, 13, i ? MUTED : INK));
-      for (const [id, name, n, unit] of STEPS.filter((q) => !large || q[4])) {
+      for (const [id, name, n, unit] of tableOf(s, large)) {
         const a = s.steps[id],
           v = a ? of(a) : [],
           q = row(parent, w, h * k);
@@ -481,6 +491,15 @@ const events = (parent, w, s, large, h, both) => {
     if (P) part("Peak", P.years, (a) => a.best, P.year);
     else part("La Niña, peak", s.tops[-1], (a) => [a.then[0], ...a.tops[-1]], "Now");
   }
+};
+
+// RONI, and the plain index under it
+const pair = (parent, name, r) => {
+  const q = parent.addStack();
+  q.centerAlignContent();
+  put(q, name, 13);
+  q.addSpacer(4 * k);
+  put(q, full(r, 1, "°C"), 13, INK, "semibold");
 };
 
 // DRAWING
@@ -668,6 +687,7 @@ const build = (w, family, cw, ch, data, side) => {
     wide = family === "extraLarge",
     body = column(w, cw, ch),
     list = STEPS.filter((q) => !large || q[4]),
+    plain = plainOf(s),
     // The picture of a view, drawn with the same data. The repository keeps each one. No pictures yet for new data: no share
     share = (view) => (data.views ? VIEWS + data.views + "/" + view + ".png" : null);
   const hero = (parent, size) => put(parent, signed(N.v, 1) + "°C", size, p < 0 ? COOL : p > 0 ? RUST : INK, "bold"),
@@ -692,8 +712,9 @@ const build = (w, family, cw, ch, data, side) => {
     q.addSpacer(12 * k);
     hero(left, 28);
     put(left, kind, 13);
+    if (plain) pair(left, "Niño 3.4", plain);
     left.addSpacer();
-    small(left, part, 34 * k);
+    small(left, part, (plain ? 20 : 34) * k);
     picture(q, lamps(s, five, h / 5), 14 * k, h);
     const right = column(q, rest - 14 * k, h);
     for (const [key, name, n, unit] of five) {
@@ -718,8 +739,8 @@ const build = (w, family, cw, ch, data, side) => {
       );
     else {
       if (wide) {
-        events(body, cw, s, false, 17, true);
-      } else events(body, cw, s, large, large ? 20 : 28, true);
+        events(body, cw, s, false, 15, true);
+      } else events(body, cw, s, large, large ? 17 : 24, true);
       if (!large && !wide) {
         body.addSpacer(10 * k);
         const q = row(body, cw, 34 * k),
@@ -790,6 +811,13 @@ const build = (w, family, cw, ch, data, side) => {
     for (const [key, name, digits, unit] of list) {
       const a = column(c, words, h),
         r = s.steps[key];
+      if (key === "nino34" && plain) {
+        pair(a, name, r);
+        a.addSpacer(2 * k);
+        pair(a, "Niño 3.4", plain);
+        a.addSpacer();
+        continue;
+      }
       cell(a, name, words, 13, GRAY, true);
       const v = a.addStack();
       v.centerAlignContent();
@@ -825,9 +853,9 @@ const build = (w, family, cw, ch, data, side) => {
     const right = column(q, W, h);
     head(left, W);
     left.addSpacer();
-    where(left, W, h - (50 + 7 * 18 + 8) * k);
+    where(left, W, h - (50 + (tableOf(s).length + 1) * 16 + 8) * k);
     left.addSpacer();
-    events(left, W, s, false, 18, false);
+    events(left, W, s, false, 16, false);
     story(right, W, (h - 18 * k) / 6);
     body.addSpacer();
     return foot(body, cw, true);

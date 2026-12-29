@@ -46,6 +46,7 @@
 | Trade winds | Wind at 850 hPa, 5°N–5°S, 175°W–140°W. A negative value means weaker trade winds | 1981–2010 | NOAA CPC |
 | Warm water | Temperature of the upper 300 m along the equator, 130°E–80°W | 1981–2010 | NOAA CPC |
 | RONI | Relative Oceanic Niño Index: sea surface anomaly of the Niño 3.4 region less that of the whole tropics, rescaled, on ERSSTv6 | 1991–2020 | NOAA CPC |
+| Niño 3.4 | Oceanic Niño Index (ONI): plain sea surface anomaly of the region Niño 3.4 | 30-year periods that move every five years | NOAA CPC |
 | Rain clouds | Outgoing longwave radiation, 170°E–140°W. Tall clouds lower it | 1991–2020 | NOAA CPC |
 | Pressure | Standardised Southern Oscillation Index, Tahiti less Darwin | 1981–2010 | NOAA CPC |
 | Globe | Air temperature less human-caused warming | 1991–2020 | ERA5 and IGCC |
@@ -58,7 +59,7 @@
 - **ONI**, the Oceanic Niño Index, is the three-month mean of that plain anomaly. NOAA measures it against 30-year base periods that move every five years.
 - **RONI**, the Relative Oceanic Niño Index, takes the mean anomaly of the tropics (20°N–20°S) away from the Niño 3.4 anomaly, against 1991–2020. The difference is rescaled to the variance of the original index, and averaged over three months.
 
-Both cards show RONI. The script averages three months of NOAA's monthly relative values, which gives NOAA's published RONI. The tropical ocean warms along with the rest of the globe. The plain anomaly adds this background warming to the signal of El Niño, while wind and rain respond to the contrast with the rest of the tropics. NOAA has used RONI as its official measure since February 2026. The gap is large at present: for September to November 2026 NOAA gives +2.7 °C for ONI and +2.2 °C for RONI. News reports may quote either. In `enso-story.json` RONI has the key `nino34`, which stays because installed cards read it.
+Both cards use RONI for the headline, the phase and the class. ENSO Story shows ONI beside it for the same months, under the name Niño 3.4. Most of the gap between the two comes from the warmth of the tropics as a whole. The script averages three months of NOAA's monthly relative values, which gives NOAA's published RONI. The tropical ocean warms along with the rest of the globe. The plain anomaly adds this background warming to the signal of El Niño, while wind and rain respond to the contrast with the rest of the tropics. NOAA has used RONI as its official measure since February 2026. The gap is large at present: for September to November 2026 NOAA gives +2.7 °C for ONI and +2.2 °C for RONI. News reports may quote either. In `enso-story.json` RONI has the key `nino34`, which stays because installed cards read it.
 
 **Phase and class.** El Niño starts at +0.5 °C and La Niña at −0.5 °C. The classes are weak from 0.5, moderate from 1, strong from 1.5 and very strong from 2 °C. Phase and class follow the value as shown, with one decimal.
 
@@ -77,7 +78,6 @@ Both cards show RONI. The script averages three months of NOAA's monthly relativ
 - **Values of one and ten years ago.** Single points carry the weather and the ENSO state of their time. Means over ten years serve the comparison.
 - **The hottest day on land and marine heatwave days.** Both swing strongly from year to year.
 - **Radiative forcing.** It moves closely with the greenhouse gases that the table already shows.
-- **ONI and the plain Niño 3.4 anomaly**, for the reason given above. They suit questions about the heat of the water itself, such as coral bleaching.
 
 ## Limits
 
