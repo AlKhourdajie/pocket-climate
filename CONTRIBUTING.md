@@ -9,6 +9,7 @@ Corrections and ideas are welcome as [issues](https://github.com/AlKhourdajie/po
 | `scripts/build_data.py` | Reads the sources, works out every number, writes the files in `data/` |
 | `scripts/draw_views.py` | Draws the pictures to share |
 | `views/` | These pictures for ENSO Story, one folder for each data file. The GitHub Action writes them, and older folders stay. Those of Climate Daily stand on the branch `daily-views`, which holds the latest 60 folders |
+| `share/` | The page that hands a picture to the share sheet of the phone, for GitHub Pages |
 | `data/` | The two files that the cards read. The GitHub Action writes them |
 | `scriptable/` | One script for each card |
 | `claude/` | Code and description of each card for the Claude app |
