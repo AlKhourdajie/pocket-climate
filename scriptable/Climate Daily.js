@@ -154,8 +154,8 @@ const picture = (parent, image, w, h) => {
   return p;
 };
 // A button runs the script again with an action, or opens an address
-const button = (parent, name, label, id, address) => {
-  const s = row(parent, 32 * k, 26 * k),
+const button = (parent, name, label, id, address, h = 26) => {
+  const s = row(parent, 32 * k, h * k),
     symbol = SFSymbol.named(name);
   s.addSpacer();
   symbol.applyFont(Font.semiboldSystemFont(16));
@@ -164,6 +164,8 @@ const button = (parent, name, label, id, address) => {
   if (address) s.url = address;
   else act(s, label, id);
 };
+// What a tap on the arrow found. Most taps find no new number, so the card says that it has looked
+const looked = (parent) => asked && put(parent, online ? "✓ " + clock() : "offline", 11);
 // The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = () => {
   const phone = new DateFormatter();
@@ -174,8 +176,8 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-// post: the address of a post with the numbers on show, for a card that can be shared
-const masthead = (parent, w, date, size, tools, post) => {
+// post: what the share button opens, a post with the numbers on show or a picture of the view. aside: what a tap found stands elsewhere on the card
+const masthead = (parent, w, date, size, tools, post, aside) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
   if (date) {
@@ -183,9 +185,9 @@ const masthead = (parent, w, date, size, tools, post) => {
     put(s, date, 13);
   }
   s.addSpacer();
+  if (tools && !aside) looked(s);
+  if (post) button(s, "square.and.arrow.up", "Share", null, post, tools ? 26 : 20);
   if (tools) {
-    if (asked) put(s, online ? "✓ " + clock() : "offline", 11); // most taps find no new number, so the card says that it has looked
-    if (post) button(s, "square.and.arrow.up", "Share these numbers", null, post);
     button(s, "info.circle", "How to read it", "read");
     button(s, "arrow.clockwise", "Refresh", "refresh");
   }

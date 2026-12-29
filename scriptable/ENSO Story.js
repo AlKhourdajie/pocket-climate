@@ -8,7 +8,8 @@
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
 const FILE = "enso-story.json",
   TITLE = "ENSO Story",
-  FOOT = "Data: NOAA, ECMWF, IGCC";
+  FOOT = "Data: NOAA, ECMWF, IGCC",
+  VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/views/";
 const TABS = [
   ["read", "Read", 36],
   ["meaning", "Meaning", 62],
@@ -155,8 +156,8 @@ const picture = (parent, image, w, h) => {
   return p;
 };
 // A button runs the script again with an action, or opens an address
-const button = (parent, name, label, id, address) => {
-  const s = row(parent, 32 * k, 26 * k),
+const button = (parent, name, label, id, address, h = 26) => {
+  const s = row(parent, 32 * k, h * k),
     symbol = SFSymbol.named(name);
   s.addSpacer();
   symbol.applyFont(Font.semiboldSystemFont(16));
@@ -165,6 +166,8 @@ const button = (parent, name, label, id, address) => {
   if (address) s.url = address;
   else act(s, label, id);
 };
+// What a tap on the arrow found. Most taps find no new number, so the card says that it has looked
+const looked = (parent) => asked && put(parent, online ? "✓ " + clock() : "offline", 11);
 // The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = () => {
   const phone = new DateFormatter();
@@ -175,8 +178,8 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-// post: the address of a post with the numbers on show, for a card that can be shared
-const masthead = (parent, w, date, size, tools, post) => {
+// post: what the share button opens, a post with the numbers on show or a picture of the view. aside: what a tap found stands elsewhere on the card
+const masthead = (parent, w, date, size, tools, post, aside) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
   if (date) {
@@ -184,9 +187,9 @@ const masthead = (parent, w, date, size, tools, post) => {
     put(s, date, 13);
   }
   s.addSpacer();
+  if (tools && !aside) looked(s);
+  if (post) button(s, "square.and.arrow.up", "Share", null, post, tools ? 26 : 20);
   if (tools) {
-    if (asked) put(s, online ? "✓ " + clock() : "offline", 11); // most taps find no new number, so the card says that it has looked
-    if (post) button(s, "square.and.arrow.up", "Share these numbers", null, post);
     button(s, "info.circle", "How to read it", "read");
     button(s, "arrow.clockwise", "Refresh", "refresh");
   }
@@ -426,14 +429,16 @@ const read = (s) => [
   ["Upright line", "The latest three months"],
   ["Dots", "Filled when a step is far from normal, hollow when it is near", true],
   ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true],
-  ["Equator", "Arrows: trade winds weaker (red) or stronger (blue) than normal. Area: sea surface of four regions"],
+  ["Equator", "Arrows: trade winds weaker (red) or stronger (blue) than normal. Area: sea surface of four regions less the tropical mean"],
   ["Selection", "One long series for each step, which serves El Niño and La Niña alike"],
+  ["Share", "The arrow out of the box opens a picture of this view, to post, send or save"],
 ];
 const meaning = () => [
   ["ENSO", "Natural cycle: El Niño is warm, La Niña is cool", true],
   ["Trade winds", "Hold warm water in the west. Weaker in El Niño, stronger in La Niña", true],
   ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true],
   ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true],
+  ["Niño 3.4", "The region, 5° N–5° S, 170–120° W. Its plain index, ONI, includes background warming"],
   ["Rain clouds", "Heat that leaves for space near 180°. Tall rain clouds reduce it", true],
   ["Pressure", "Tahiti less Darwin. Low in El Niño, high in La Niña"],
   ["Globe", "Air temperature above the human-caused level. ENSO drives much of this swing", true],
@@ -662,7 +667,9 @@ const build = (w, family, cw, ch, data, side) => {
     large = family === "large",
     wide = family === "extraLarge",
     body = column(w, cw, ch),
-    list = STEPS.filter((q) => !large || q[4]);
+    list = STEPS.filter((q) => !large || q[4]),
+    // The picture of a view, drawn with the same data. The repository keeps each one. No pictures yet for new data: no share
+    share = (view) => (data.views ? VIEWS + data.views + "/" + view + ".png" : null);
   const hero = (parent, size) => put(parent, signed(N.v, 1) + "°C", size, p < 0 ? COOL : p > 0 ? RUST : INK, "bold"),
     small = (parent, W, h) => picture(parent, traces(s, [["nino34"]], W, h), W, h);
   if (family === "small") {
@@ -679,7 +686,7 @@ const build = (w, family, cw, ch, data, side) => {
       rest = cw - part - 12 * k,
       h = ch - 35 * k,
       five = STEPS.filter((q) => q[0] !== "nino34");
-    masthead(body, cw, date, 15);
+    masthead(body, cw, "RONI, " + date, 15, false, share("medium"));
     const q = body.addStack(),
       left = column(q, part, h);
     q.addSpacer(12 * k);
@@ -730,11 +737,12 @@ const build = (w, family, cw, ch, data, side) => {
       }
     }
     body.addSpacer();
-    if (family === "extraLargePortrait") {
+    const picked = side === "events" && !wide && share(large ? "large-events" : "extra-large-events");
+    if (picked || family === "extraLargePortrait") {
       const q = row(body, cw, 20 * k);
-      put(q, "All sources, credits and code on GitHub", 13, GOLD);
+      put(q, picked ? "Share this view" : "All sources, credits and code on GitHub", 13, GOLD);
       q.addSpacer();
-      q.url = HOME;
+      q.url = picked || HOME;
     }
     return;
   }
@@ -755,7 +763,12 @@ const build = (w, family, cw, ch, data, side) => {
     const c = q.addStack();
     c.layoutVertically();
     put(c, kind, 15, INK, "semibold");
-    put(c, "sea surface, RONI", 13);
+    const line = c.addStack();
+    put(line, "sea surface, RONI", 13);
+    if (asked) {
+      line.addSpacer(12 * k);
+      looked(line);
+    }
     if (next) put(c, next, 13);
     q.addSpacer();
   };
@@ -802,7 +815,7 @@ const build = (w, family, cw, ch, data, side) => {
     key.addSpacer();
     picture(foot, traces(s, [], T, 0, true), T, 17 * k);
   };
-  masthead(body, cw, date, 17, true);
+  masthead(body, cw, date, 17, true, share(wide ? "ipad" : large ? "large" : "extra-large"), true);
   if (wide) {
     const W = (cw - 32 * k) / 2,
       h = ch - 42 * k,

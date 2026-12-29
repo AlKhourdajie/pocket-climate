@@ -38,6 +38,15 @@ class Files(unittest.TestCase):
             self.assertGreater(len(pairs[0]), 8)
             self.assertEqual(pairs[0] ^ pairs[1], set())
 
+    def test_every_view_to_share_has_its_picture(self):
+        folder = re.search(r'"views": "([^"]+)"', text("data/enso-story.json"))
+        drawn = set(re.findall(r'^    "([\w-]+)": "ENSO Story, ', text("scripts/draw_views.py"), re.M))
+        for path in ("scriptable/ENSO Story.js", "claude/enso-story/widget.js"):
+            offered = set(re.findall(r'"(medium|ipad|(?:extra-)?large(?:-events)?)"', text(path)))
+            self.assertEqual(offered, drawn, path)
+        if folder:                                     # new data have no pictures until draw_views.py has run
+            self.assertEqual({p.stem for p in (HOME / "views" / folder[1]).glob("*.png")}, drawn)
+
 
 if __name__ == "__main__":
     unittest.main()

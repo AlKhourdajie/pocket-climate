@@ -68,7 +68,7 @@ class WidgetStack {
   setPadding(...p) { this.pad = p; } setAction(title, options) { if (title && !options.id) throw new Error("an action without an id"); this.action = title; }
   html(size = this.size, extra = "") {
     const w = size && size.width > 0 ? `width:${size.width}px;` : "", h = size && size.height > 0 ? `height:${size.height}px;` : "";
-    return `<div class="s" style="${w}${h}flex-direction:${this.vertical ? "column" : "row"};align-items:${this.vertical ? "flex-start" : this.cross};justify-content:${(this.vertical ? h : w) ? "center" : "flex-start"};gap:${this.spacing}px;padding:${this.pad.join("px ")}px;${this.backgroundColor ? `background:${this.backgroundColor.css};` : ""}${this.cornerRadius ? `border-radius:${this.cornerRadius}px;` : ""}${extra}">${this.kids.map(x => x.html()).join("")}</div>`;
+    return `<div class="s${this.kids.some(x => x.tintColor) ? " tool" : ""}" style="${w}${h}flex-direction:${this.vertical ? "column" : "row"};align-items:${this.vertical ? "flex-start" : this.cross};justify-content:${(this.vertical ? h : w) ? "center" : "flex-start"};gap:${this.spacing}px;padding:${this.pad.join("px ")}px;${this.backgroundColor ? `background:${this.backgroundColor.css};` : ""}${this.cornerRadius ? `border-radius:${this.cornerRadius}px;` : ""}${extra}">${this.kids.map(x => x.html()).join("")}</div>`;
   }
 }
 class ListWidget extends WidgetStack { constructor() { super(true); this.pad = [16, 16, 16, 16]; } }

@@ -4,7 +4,7 @@
 // makes several times a day from the providers' own files. METHODS.md describes each number.
 // Every value is a mean of three months, as in NOAA's official index, so that weather averages out. All steps stand on one time axis and are turned so that up is the El Niño side.
 // Grey: the range of the three strongest earlier events of the same kind since 1979, at the same months, and what came after them.
-const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/enso-story.json", HOME = "https://github.com/AlKhourdajie/pocket-climate";
+const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/enso-story.json", HOME = "https://github.com/AlKhourdajie/pocket-climate", VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/views/";
 const BACK = 17, AHEAD = 10, SPAN = BACK + 1 + AHEAD, KS = Array.from({ length: SPAN }, (_, k) => k);   // the months before and after the middle one of the latest three
 
 // MONTHS are whole numbers here: 12 x the year + the month - 1. "2026-10" becomes such a number
@@ -31,14 +31,16 @@ const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, hei
 const draw = (d, w, h, paint) => Path({ d, width: w, height: h, ...paint });
 const icon = (name, label) => Icon(name, { label, font: 17, style: "bold", color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" });
 const again = () => Button({ action: "refresh" }, icon("arrow-clockwise", "Refresh"));
-const tools = (open, sign = null) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8, align: "top" }, sign, Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
+// The picture of a view, drawn with the same data. The repository keeps each one, so a posted address goes on showing what the card showed. No pictures yet for new data: no share
+const share = (data, view, label = icon("export", "Share this view")) => data.views && Link(VIEWS + data.views + "/" + view + ".png", label);
+const tools = (open, sign = null, shared = null) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8, align: "top" }, sign, shared, Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
 // The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = (ctx, time) => { const [h, m] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ctx.timeZone }).format(time).split(":"); return (ctx.units && ctx.units.hours === 12 ? +h % 12 || 12 : h) + ":" + m; };
 // After a tap on the arrow, until the card next updates by itself: the time of the reading, or offline. Most taps find no new number, so the card says that it has looked
 const looked = (ctx, o = {}) => { const a = ctx.state.tap; return a && a.f === ctx.family ? second(a.ok ? "✓ " + clock(ctx, a.at) : "offline", SMALL, { minScale: 0.7, ...o }) : null; };
-// The title line. sign: what a tap on the arrow found, at the end of the line. room: the width that the icons beside it need. The i has room to spare at its left
-const title = (date, font, sign = null, room = 0) => HStack({ spacing: 0, align: "baseline", height: font + 5, padding: { trailing: sign ? room : 0 } }, t("ENSO Story", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true, padding: { leading: 8 } }), sign && Spacer({ minLength: 8 }), sign);
-const foot = wide => HStack({ ...WIDE, height: 14 }, fine("© Alaa Al Khourdajie", LEFT), wide && fine("Data: NOAA, ECMWF, IGCC", { fixedSize: true }));
+const title = (date, font) => HStack({ spacing: 0, align: "baseline", height: font + 5 }, t("ENSO Story", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true, padding: { leading: 8 } }));
+// The last line. sign: what a tap on the arrow found, in the medium size
+const foot = (wide, sign = null) => HStack({ ...WIDE, height: 14 }, fine("© Alaa Al Khourdajie", LEFT), sign, wide && fine((sign ? "" : "Data: ") + "NOAA, ECMWF, IGCC", { fixedSize: true, padding: { leading: 8 } }));
 // The four sides behind the i: how to read the card, what each step is, how it is made, and its numbers beside the strongest events
 const tabs = side => HStack({ spacing: 8, height: 32, align: "top" }, [["read", "Read", 36], ["meaning", "Meaning", 62], ["methods", "Methods", 64], ["events", "Events", 50]].map(([id, word, w]) => {
   const on = id === side, label = VStack({ align: "leading", spacing: 3, width: w + 6, height: 32, frameAlign: "topLeading" }, t(word, 15, on ? "semibold" : "regular", { color: on ? INK : GRAY }), Rectangle({ fill: RUST, width: w, height: 2, hidden: !on }));
@@ -56,13 +58,13 @@ const full = (r, n, unit) => (!r ? "–" : unit === "SOI" ? "SOI " + signed(r.v,
 const readOf = s => [
   ["Order", "Top to bottom: each step follows from the one above", true], ["Values", "Means of three months, as NOAA uses. Weather averages out", true], ["Up, red", "The El Niño side", true], ["Down, blue", "The La Niña side", true],
   ["Grey", "The three strongest " + (s.past ? NAMES[s.past.sign] + "s since 1979 at the same months, and what followed" : "events since 1979, drawn while an event is on"), true], ["Dotted", "NOAA’s outlook with its 90% range", true], ["Upright line", "The latest three months"],
-  ["Dots", "Filled when a step is far from normal, hollow when it is near", true], ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true], ["Equator", "Arrows: trade winds weaker (red) or stronger (blue) than normal. Area: sea surface of four regions"],
-  ["Selection", "One long series for each step, which serves El Niño and La Niña alike"],
+  ["Dots", "Filled when a step is far from normal, hollow when it is near", true], ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true], ["Equator", "Arrows: trade winds weaker (red) or stronger (blue) than normal. Area: sea surface of four regions less the tropical mean"],
+  ["Selection", "One long series for each step, which serves El Niño and La Niña alike"], ["Share", "The arrow out of the box opens a picture of this view, to post, send or save"],
 ];
 // What each step is and does. After NOAA CPC, WMO, Meinen and McPhaden 2000 (warm water), Trenberth et al. 2002 (globe), L'Heureux et al. 2024 (relative index)
 const meaningOf = () => [
   ["ENSO", "Natural cycle: El Niño is warm, La Niña is cool", true], ["Trade winds", "Hold warm water in the west. Weaker in El Niño, stronger in La Niña", true],
-  ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true], ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true],
+  ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true], ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true], ["Niño 3.4", "The region, 5° N–5° S, 170–120° W. Its plain index, ONI, includes background warming"],
   ["Rain clouds", "Heat that leaves for space near 180°. Tall rain clouds reduce it", true], ["Pressure", "Tahiti less Darwin. Low in El Niño, high in La Niña"], ["Globe", "Air temperature above the human-caused level. ENSO drives much of this swing", true],
   ["The loop", "Rain clouds follow the warm water and change the winds further"], ["The end", "El Niño fades as the equator loses its heat. La Niña often follows"],
 ];
@@ -80,9 +82,10 @@ const eventsOf = (s, f, h, both) => {
   return VStack({ align: "leading", spacing: 12, maxWidth: "infinity" }, P ? part("Same months", P.years, a => a.then, P.year) : part("El Niño, peak", s.tops[1], a => [a.then[0], ...a.tops[1]], "Now"), both && (P ? part("Peak", P.years, a => a.best, P.year) : part("La Niña, peak", s.tops[-1], a => [a.then[0], ...a.tops[-1]], "Now")),
     f === "extraLarge" && second("A year stands for the event that began in it." + ((P ? P.years : s.tops[1]).includes(1982) ? " In 1982 a volcano, El Chichón, cooled the globe" : ""), 13, { color: MUTED, lineLimit: 2, lineGap: 0, ...LEFT }));
 };
-const glue = w => w.replace(/\b(El|La) N/g, "$1\u00A0N").replace(/(\d) (°C|m\b|hPa)/g, "$1\u00A0$2");   // no line ends inside a name or between a number and its unit
-const infoOf = (s, f, side) => VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, tabs(side), side === "events" ? eventsOf(s, f, f === "extraLarge" ? 28 : f === "large" ? 20 : 18, true) :
+const glue = w => w.replace(/Niño 3/g, "Niño\u00A03").replace(/\b(El|La) N/g, "$1\u00A0N").replace(/(\d) (°C|m\b|hPa)/g, "$1\u00A0$2");   // no line ends inside a name or between a number and its unit
+const infoOf = (s, f, side, data) => VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, tabs(side), side === "events" ? eventsOf(s, f, f === "extraLarge" ? 28 : f === "large" ? 20 : 18, true) :
   VStack({ align: "leading", spacing: f === "extraLarge" ? 6 : f === "large" ? 4 : 3, maxWidth: "infinity", margin: { top: 2 } }, (side === "methods" ? methodsOf(s) : side === "meaning" ? meaningOf() : readOf(s)).filter(m => f === "extraLarge" || m[2]).map(([name, words]) => HStack({ ...WIDE, align: "top" }, t(name, 13, "regular", { width: 88, frameAlign: "leading" }), second(glue(words), 13, { ...LEFT, lineLimit: 4, lineGap: 0 })))), Spacer({ minLength: 0 }),
+  side === "events" && f !== "extraWide" && share(data, f === "large" ? "large-events" : "extra-large-events", HStack({ ...WIDE, height: 32 }, second("Share this view", 13, { ...LEFT, color: GOLD }))),
   f === "extraLarge" && side === "methods" && Link(HOME, HStack({ ...WIDE, height: 32 }, second("All sources, credits and code on GitHub", 13, { ...LEFT, color: GOLD }))));
 
 // DRAWING
@@ -150,20 +153,20 @@ widget = {
     if (f === "small") return VStack({ ...ROOT, align: "leading", spacing: 0 }, title(null, 15), hero(28), second(kind, 13, { minScale: 0.85 }), Spacer({ minLength: 0 }), trace(s, "nino34", cw, 34), foot());
     if (f === "medium") {
       const rows = STEPS.filter(q => q[0] !== "nino34"), left = 112;
-      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(long, 15, looked(ctx), 32), HStack({ align: "bottom", spacing: 14, height: ch - 34 },
+      return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title("RONI, " + long, 15), HStack({ align: "bottom", spacing: 14, height: ch - 34 },
         VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28), second(kind, 13, { minScale: 0.85 }), Spacer({ minLength: 0 }), trace(s, "nino34", left, 34)),
-        VStack(WIDE, rows.map(([key, name, n, unit], i) => { const r = (s.steps || {})[key]; return HStack({ ...WIDE, height: 17 }, lamp(r, 17, i === rows.length - 1), second(name, 13, LEFT), t(full(r, n, unit), 13, "semibold", { monospacedDigit: true, fixedSize: true })); }))), foot(true)), again());
+        VStack(WIDE, rows.map(([key, name, n, unit], i) => { const r = (s.steps || {})[key]; return HStack({ ...WIDE, height: 17 }, lamp(r, 17, i === rows.length - 1), second(name, 13, LEFT), t(full(r, n, unit), 13, "semibold", { monospacedDigit: true, fixedSize: true })); }))), foot(true, looked(ctx))), HStack({ spacing: 8, align: "top" }, share(data, "medium"), again()));
     }
     const side = at && at.f === f ? at.side : null, wide = f === "extraWide", w = wide ? (cw - 32) / 2 : cw, list = STEPS.filter(q => f !== "large" || q[4]);
     // the first season of the outlook in another phase than now, else its last one
     const F = s.far, ks = F ? F.mid.map((_, i) => F.from + i).filter(k => k > N.k) : [], to = ks.find(k => phase(F.mid[k - F.from]) !== p), next = ks.length ? "NOAA: " + (to ? NAMES[phase(F.mid[to - F.from])].replace("Neutral", "neutral") + " by " + season(to) : (p ? NAMES[p] : "neutral") + " to " + season(ks[ks.length - 1])) : null;
-    const head = VStack({ align: "leading", spacing: 4, height: 74 }, title(long, 17, wide ? null : looked(ctx), 66), HStack({ spacing: 12, height: 48 }, hero(34), VStack({ align: "leading", spacing: 1 }, t(kind, 15, "semibold"), second("sea surface, RONI"), next && second(next))));
-    const story = (h, gap) => VStack({ align: "leading", spacing: 0, margin: { top: gap } }, list.map((q, i) => strip(s, q, w, h, i === list.length - 1)), axis(s, w)), open = side && infoOf(s, f, side);
+    const head = VStack({ align: "leading", spacing: 4, height: 74 }, title(long, 17), HStack({ spacing: 12, height: 48 }, hero(34), VStack({ align: "leading", spacing: 1, ...LEFT }, t(kind, 15, "semibold"), HStack(WIDE, second("sea surface, RONI", 13, LEFT), !wide && looked(ctx)), next && second(next))));
+    const story = (h, gap) => VStack({ align: "leading", spacing: 0, margin: { top: gap } }, list.map((q, i) => strip(s, q, w, h, i === list.length - 1)), axis(s, w)), open = side && infoOf(s, f, side, data);
     if (wide) return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, HStack({ spacing: 32, align: "top", height: ch - 18 }, VStack({ align: "leading", spacing: 10, width: w, maxHeight: "infinity", frameAlign: "topLeading" }, open || [head, where(s, w, ch - 18 - 74 - 20 - 126), eventsOf(s, f, 18, false)]),
-      VStack({ align: "leading", spacing: 0, width: w }, story(Math.floor((ch - 18 - 30 - 17) / 6), 30))), foot(true)), tools(!!side, looked(ctx, { padding: { top: 4 } })));
+      VStack({ align: "leading", spacing: 0, width: w }, story(Math.floor((ch - 18 - 30 - 17) / 6), 30))), foot(true)), tools(!!side, looked(ctx, { padding: { top: 4 } }), share(data, "ipad")));
     if (side) return ZStack({ ...ROOT, align: "topTrailing" }, open, tools(true));
-    if (f === "large") return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, story(Math.floor((ch - 74 - 6 - 17 - 16) / 5), 6), Spacer({ minLength: 0 }), foot(true)), tools(false));
-    return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, VStack({ margin: { top: 8 } }, where(s, w, 96)), story(49, 10), Spacer({ minLength: 0 }), foot(true)), tools(false));
+    if (f === "large") return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, story(Math.floor((ch - 74 - 6 - 17 - 16) / 5), 6), Spacer({ minLength: 0 }), foot(true)), tools(false, null, share(data, "large")));
+    return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, VStack({ margin: { top: 8 } }, where(s, w, 96)), story(49, 10), Spacer({ minLength: 0 }), foot(true)), tools(false, null, share(data, "extra-large")));
   },
   extraWide: ctx => widget.render(ctx),
 

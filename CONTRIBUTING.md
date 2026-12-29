@@ -7,6 +7,8 @@ Corrections and ideas are welcome as [issues](https://github.com/AlKhourdajie/po
 | Path | Content |
 |---|---|
 | `scripts/build_data.py` | Reads the sources, works out every number, writes the files in `data/` |
+| `scripts/draw_views.py` | Draws the pictures of ENSO Story to share |
+| `views/` | These pictures, one folder for each data file. The GitHub Action writes them, and older folders stay |
 | `data/` | The two files that the cards read. The GitHub Action writes them |
 | `scriptable/` | One script for each card |
 | `claude/` | Code and description of each card for the Claude app |
@@ -22,6 +24,8 @@ node tests/preview_scriptable.mjs
 ```
 
 The first command tests the calculations and the files. The second reads the sources and prints every number, to compare with the sites of the providers. The third draws the Scriptable edition in every size and writes `tests/preview.html`. Python 3.10 or later and Node 18 or later are enough. Neither needs a package.
+
+After a change of the design of ENSO Story, `python scripts/draw_views.py --again` draws the pictures to share anew. It needs Google Chrome, the font Inter, and the packages `playwright` and `pillow`.
 
 ## Rules
 

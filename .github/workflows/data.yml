@@ -34,10 +34,19 @@ jobs:
         id: read
         run: python scripts/build_data.py
 
+      - name: Draw the views to share     # only for new data. Without them the cards show no share icon, and the next run tries again
+        if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          if grep -q '^ "views":' data/enso-story.json; then echo "The views are there"; exit 0; fi
+          sudo apt-get update -q && sudo apt-get install -qy fonts-inter
+          pip install -q playwright pillow
+          python scripts/draw_views.py
+
       - name: Save the numbers
         if: ${{ !cancelled() && steps.read.outcome != 'skipped' }}   # also when a source is late: the others go on
         run: |
-          git add data
+          git add data views
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

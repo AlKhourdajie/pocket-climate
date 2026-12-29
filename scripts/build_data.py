@@ -529,9 +529,9 @@ def written(value, level=0):
 
 
 def save(path, card, content, dry):
-    """Write a file if anything but its time has changed."""
+    """Write a file if anything but its time has changed. A new file has no pictures to share until draw_views.py has drawn them."""
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    if {k: v for k, v in old.items() if k not in ("card", "about", "made")} == content:
+    if {k: v for k, v in old.items() if k not in ("card", "about", "made", "views")} == content:
         print(f"\n{path.name}: no change")
         return
     made = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
