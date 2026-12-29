@@ -2,6 +2,13 @@
 
 The changes to the cards since the first release, newest first. The daily updates of the data are not listed.
 
+## 29 December 2026
+
+- The ENSO index has its proper name, RONI, on both cards, in the data files and in METHODS.md. Niño 3.4 now stands only for the region. The numbers were RONI before and stay the same.
+- METHODS.md explains the difference between RONI, ONI and Niño 3.4.
+- Climate Daily has a share button in the large and extra large sizes. It opens a draft post on Bluesky with the main numbers on show.
+- In the medium size of the Claude edition of Climate Daily, the headline keeps to its column.
+
 ## 17 December 2026
 
 - A tap on the refresh arrow shows the time of the reading, or offline. The time follows the phone's 12 or 24 hours.

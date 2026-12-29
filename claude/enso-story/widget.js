@@ -49,8 +49,8 @@ const tabs = side => HStack({ spacing: 8, height: 32, align: "top" }, [["read", 
 const signed = (x, n) => { if (x == null || !isFinite(x)) return "–"; const w = (Math.abs(x) + 1e-9).toFixed(n); return +w === 0 ? "0" : (x < 0 ? "−" : "+") + w; };
 const month = k => NAMES_OF_MONTHS[k % 12], season = k => month(k - 1) + "–" + month(k + 1), NAMES = { 1: "El Niño", 0: "Neutral", "-1": "La Niña" };   // season: the 3 months around k
 const classOf = x => { const v = Math.round(Math.abs(x) * 10) / 10; return v >= 2 ? "very strong" : v >= 1.5 ? "strong" : v >= 1 ? "moderate" : "weak"; };
-// The steps in their order: key, name, digits, unit, and true if the large size has it
-const STEPS = [["trade_winds", "Trade winds", 1, "m/s", true], ["warm_water", "Warm water", 1, "°C", true], ["nino34", "Niño 3.4", 1, "°C", true], ["rain_clouds", "Rain clouds", 0, "W/m²", true], ["pressure", "Pressure", 1, "SOI"], ["globe", "Globe", 2, "°C", true]];
+// The steps in their order: key, name, digits, unit, and true if the large size has it. The file's key nino34 holds RONI, NOAA's relative index. Niño 3.4 is the region
+const STEPS = [["trade_winds", "Trade winds", 1, "m/s", true], ["warm_water", "Warm water", 1, "°C", true], ["nino34", "RONI", 1, "°C", true], ["rain_clouds", "Rain clouds", 0, "W/m²", true], ["pressure", "Pressure", 1, "SOI"], ["globe", "Globe", 2, "°C", true]];
 const full = (r, n, unit) => (!r ? "–" : unit === "SOI" ? "SOI " + signed(r.v, n) : signed(r.v, n) + " " + unit);
 // How to read the card: name, words, and true if the large size has room for it
 const readOf = s => [
@@ -62,15 +62,15 @@ const readOf = s => [
 // What each step is and does. After NOAA CPC, WMO, Meinen and McPhaden 2000 (warm water), Trenberth et al. 2002 (globe), L'Heureux et al. 2024 (relative index)
 const meaningOf = () => [
   ["ENSO", "Natural cycle: El Niño is warm, La Niña is cool", true], ["Trade winds", "Hold warm water in the west. Weaker in El Niño, stronger in La Niña", true],
-  ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true], ["Niño 3.4", "Central Pacific sea surface less the tropical mean, which takes out background warming", true],
+  ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true], ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true],
   ["Rain clouds", "Heat that leaves for space near 180°. Tall rain clouds reduce it", true], ["Pressure", "Tahiti less Darwin. Low in El Niño, high in La Niña"], ["Globe", "Air temperature above the human-caused level. ENSO drives much of this swing", true],
   ["The loop", "Rain clouds follow the warm water and change the winds further"], ["The end", "El Niño fades as the equator loses its heat. La Niña often follows"],
 ];
 // How each number is made
 const methodsOf = s => [
-  ["Niño 3.4", "NOAA, relative index (RONI), ERSSTv6, against 1991–2020", true], ["Outlook", "NOAA, official RONI outlook" + (s.far && s.far.issued ? ", " + s.far.issued : ""), true], ["Trade winds", "NOAA, 850 hPa, 175–140° W. New reanalysis since March 2026", true],
+  ["RONI", "NOAA, Relative Oceanic Niño Index, ERSSTv6, against 1991–2020", true], ["Outlook", "NOAA, official RONI outlook" + (s.far && s.far.issued ? ", " + s.far.issued : ""), true], ["Trade winds", "NOAA, 850 hPa, 175–140° W. New reanalysis since March 2026", true],
   ["Warm water", "NOAA, 130° E–80° W, against 1981–2010", true], ["Rain clouds", "NOAA, outgoing longwave radiation, 170° E–140° W", true], ["Pressure", "NOAA, Southern Oscillation Index, two stations"],
-  ["Globe", "ERA5 (ECMWF) less human-caused warming (IGCC). Zero: 1991–2020", true], ["Equator", "NOAA, winds of three boxes, relative sea surface of four Niño regions"], ["Events", "Ranked by the highest RONI since 1979", true], ["Dots", "Filled from 1 standard deviation of 1991–2020, Niño 3.4 from 0.5"],
+  ["Globe", "ERA5 (ECMWF) less human-caused warming (IGCC). Zero: 1991–2020", true], ["Equator", "NOAA, winds of three boxes, relative sea surface of four Niño regions"], ["Events", "Ranked by the highest RONI since 1979", true], ["Dots", "Filled from 1 standard deviation of 1991–2020, RONI from 0.5"],
 ];
 // The numbers of now beside those of the strongest events. During an event: at the same months, then the furthest of each. Else: the furthest of El Ninos, then of La Ninas
 const eventsOf = (s, f, h, both) => {
@@ -157,7 +157,7 @@ widget = {
     const side = at && at.f === f ? at.side : null, wide = f === "extraWide", w = wide ? (cw - 32) / 2 : cw, list = STEPS.filter(q => f !== "large" || q[4]);
     // the first season of the outlook in another phase than now, else its last one
     const F = s.far, ks = F ? F.mid.map((_, i) => F.from + i).filter(k => k > N.k) : [], to = ks.find(k => phase(F.mid[k - F.from]) !== p), next = ks.length ? "NOAA: " + (to ? NAMES[phase(F.mid[to - F.from])].replace("Neutral", "neutral") + " by " + season(to) : (p ? NAMES[p] : "neutral") + " to " + season(ks[ks.length - 1])) : null;
-    const head = VStack({ align: "leading", spacing: 4, height: 74 }, title(long, 17, wide ? null : looked(ctx), 66), HStack({ spacing: 12, height: 48 }, hero(34), VStack({ align: "leading", spacing: 1 }, t(kind, 15, "semibold"), second("sea surface, Niño 3.4"), next && second(next))));
+    const head = VStack({ align: "leading", spacing: 4, height: 74 }, title(long, 17, wide ? null : looked(ctx), 66), HStack({ spacing: 12, height: 48 }, hero(34), VStack({ align: "leading", spacing: 1 }, t(kind, 15, "semibold"), second("sea surface, RONI"), next && second(next))));
     const story = (h, gap) => VStack({ align: "leading", spacing: 0, margin: { top: gap } }, list.map((q, i) => strip(s, q, w, h, i === list.length - 1)), axis(s, w)), open = side && infoOf(s, f, side);
     if (wide) return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, HStack({ spacing: 32, align: "top", height: ch - 18 }, VStack({ align: "leading", spacing: 10, width: w, maxHeight: "infinity", frameAlign: "topLeading" }, open || [head, where(s, w, ch - 18 - 74 - 20 - 126), eventsOf(s, f, 18, false)]),
       VStack({ align: "leading", spacing: 0, width: w }, story(Math.floor((ch - 18 - 30 - 17) / 6), 30))), foot(true)), tools(!!side, looked(ctx, { padding: { top: 4 } })));

@@ -154,14 +154,16 @@ const picture = (parent, image, w, h) => {
   p.imageSize = new Size(w, h);
   return p;
 };
-const button = (parent, name, label, id) => {
+// A button runs the script again with an action, or opens an address
+const button = (parent, name, label, id, address) => {
   const s = row(parent, 32 * k, 26 * k),
     symbol = SFSymbol.named(name);
   s.addSpacer();
   symbol.applyFont(Font.semiboldSystemFont(16));
   const i = picture(s, symbol.image, 17 * k, 17 * k);
   i.tintColor = GRAY;
-  act(s, label, id);
+  if (address) s.url = address;
+  else act(s, label, id);
 };
 // The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = () => {
@@ -173,7 +175,8 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-const masthead = (parent, w, date, size, tools) => {
+// post: the address of a post with the numbers on show, for a card that can be shared
+const masthead = (parent, w, date, size, tools, post) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
   if (date) {
@@ -183,6 +186,7 @@ const masthead = (parent, w, date, size, tools) => {
   s.addSpacer();
   if (tools) {
     if (asked) put(s, online ? "✓ " + clock() : "offline", 11); // most taps find no new number, so the card says that it has looked
+    if (post) button(s, "square.and.arrow.up", "Share these numbers", null, post);
     button(s, "info.circle", "How to read it", "read");
     button(s, "arrow.clockwise", "Refresh", "refresh");
   }
@@ -216,6 +220,7 @@ const tabsOf = (parent, w, side) => {
 const glue = (words) =>
   words
     .replace(/\b(El|La) N/g, "$1\u00A0N")
+    .replace(/Niño 3/g, "Niño\u00A03")
     .replace(/(\d) (°C|ppm|Gt|years|m\b|hPa)/g, "$1\u00A0$2")
     .replace(/(\d)–(\d)/g, "$1\u2060–\u2060$2"); // no line ends inside a name or a range, or between a number and its unit
 const glossary = (parent, w, items, width, gap) => {
@@ -351,11 +356,11 @@ const classOf = (x) => {
   const v = Math.round(Math.abs(x) * 10) / 10;
   return v >= 2 ? "very strong" : v >= 1.5 ? "strong" : v >= 1 ? "moderate" : "weak";
 };
-// The steps in their order: key, name, digits, unit, and true if the large size has it
+// The steps in their order: key, name, digits, unit, and true if the large size has it. The file's key nino34 holds RONI, NOAA's relative index. Niño 3.4 is the region
 const STEPS = [
   ["trade_winds", "Trade winds", 1, "m/s", true],
   ["warm_water", "Warm water", 1, "°C", true],
-  ["nino34", "Niño 3.4", 1, "°C", true],
+  ["nino34", "RONI", 1, "°C", true],
   ["rain_clouds", "Rain clouds", 0, "W/m²", true],
   ["pressure", "Pressure", 1, "SOI"],
   ["globe", "Globe", 2, "°C", true],
@@ -428,7 +433,7 @@ const meaning = () => [
   ["ENSO", "Natural cycle: El Niño is warm, La Niña is cool", true],
   ["Trade winds", "Hold warm water in the west. Weaker in El Niño, stronger in La Niña", true],
   ["Warm water", "Heat in the top 300 m along the equator. It builds up before El Niño and is lost during it", true],
-  ["Niño 3.4", "Central Pacific sea surface less the tropical mean, which takes out background warming", true],
+  ["RONI", "Sea surface of the Niño 3.4 region less the tropical mean, which takes out background warming", true],
   ["Rain clouds", "Heat that leaves for space near 180°. Tall rain clouds reduce it", true],
   ["Pressure", "Tahiti less Darwin. Low in El Niño, high in La Niña"],
   ["Globe", "Air temperature above the human-caused level. ENSO drives much of this swing", true],
@@ -436,7 +441,7 @@ const meaning = () => [
   ["The end", "El Niño fades as the equator loses its heat. La Niña often follows"],
 ];
 const methods = (s) => [
-  ["Niño 3.4", "NOAA, relative index (RONI), ERSSTv6, against 1991–2020", true],
+  ["RONI", "NOAA, Relative Oceanic Niño Index, ERSSTv6, against 1991–2020", true],
   ["Outlook", "NOAA, official RONI outlook" + (s.far && s.far.issued ? ", " + s.far.issued : ""), true],
   ["Trade winds", "NOAA, 850 hPa, 175–140° W. New reanalysis since March 2026", true],
   ["Warm water", "NOAA, 130° E–80° W, against 1981–2010", true],
@@ -445,7 +450,7 @@ const methods = (s) => [
   ["Globe", "ERA5 (ECMWF) less human-caused warming (IGCC). Zero: 1991–2020", true],
   ["Equator", "NOAA, winds of three boxes, relative sea surface of four Niño regions"],
   ["Events", "Ranked by the highest RONI since 1979", true],
-  ["Dots", "Filled from 1 standard deviation of 1991–2020, Niño 3.4 from 0.5"],
+  ["Dots", "Filled from 1 standard deviation of 1991–2020, RONI from 0.5"],
 ];
 // The numbers of now beside those of the strongest events. During an event: at the same months, then the furthest of each. Else: the furthest of El Niños, then of La Niñas
 const events = (parent, w, s, large, h, both) => {
@@ -750,7 +755,7 @@ const build = (w, family, cw, ch, data, side) => {
     const c = q.addStack();
     c.layoutVertically();
     put(c, kind, 15, INK, "semibold");
-    put(c, "sea surface, Niño 3.4", 13);
+    put(c, "sea surface, RONI", 13);
     if (next) put(c, next, 13);
     q.addSpacer();
   };

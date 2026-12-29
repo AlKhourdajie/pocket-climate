@@ -18,7 +18,7 @@
 | Grey area | Highest value of all earlier years since 1940 on the same date | ERA5, Climate Pulse |
 | Air, 12 months | Mean of the latest 12 months above 1850–1900 | ERA5, Climate Pulse |
 | Human-caused warming | Mean of the assessed attribution methods for the latest year, with its likely range | IGCC |
-| ENSO | Mean of the latest three months of the relative Niño 3.4 index | NOAA CPC |
+| ENSO (RONI) | Relative Oceanic Niño Index for the latest three months, described under ENSO Story | NOAA CPC |
 | Sea surface | Mean of the latest 12 months for 60°S–60°N, less the mean of 1980–1989 | ERA5, Climate Pulse |
 | Ocean heat | Heat content of the full depth, change since 1971 | IGCC |
 | Sea level | Global mean, change since 1901 | IGCC |
@@ -45,33 +45,39 @@
 |---|---|---|---|
 | Trade winds | Wind at 850 hPa, 5°N–5°S, 175°W–140°W. A negative value means weaker trade winds | 1981–2010 | NOAA CPC |
 | Warm water | Temperature of the upper 300 m along the equator, 130°E–80°W | 1981–2010 | NOAA CPC |
-| Niño 3.4 | Sea surface in the central Pacific less that of the whole tropics, rescaled: the relative index (RONI) on ERSSTv6 | 1991–2020 | NOAA CPC |
+| RONI | Relative Oceanic Niño Index: sea surface anomaly of the Niño 3.4 region less that of the whole tropics, rescaled, on ERSSTv6 | 1991–2020 | NOAA CPC |
 | Rain clouds | Outgoing longwave radiation, 170°E–140°W. Tall clouds lower it | 1991–2020 | NOAA CPC |
 | Pressure | Standardised Southern Oscillation Index, Tahiti less Darwin | 1981–2010 | NOAA CPC |
 | Globe | Air temperature less human-caused warming | 1991–2020 | ERA5 and IGCC |
 
-**Base periods.** NOAA gives the base period of the rain clouds, the warm water and the relative index. Those of the trade winds and the pressure were worked out from NOAA's files, whose anomalies average to zero over 1981–2010.
+**Base periods.** NOAA gives the base period of the rain clouds, the warm water and RONI. Those of the trade winds and the pressure were worked out from NOAA's files, whose anomalies average to zero over 1981–2010.
 
-**The relative index.** The tropical ocean warms along with the rest of the globe. A plain Niño 3.4 anomaly adds this background warming to the signal of El Niño, and the share grows with time. Wind and rain respond to the contrast with the rest of the tropics. NOAA has used the relative index as its official measure since February 2026.
+**RONI, ONI and Niño 3.4.** The three names stand for different things.
+
+- **Niño 3.4** is a region of the central Pacific, 5°N–5°S and 170°W–120°W. Its plain anomaly is the departure of its sea surface temperature from normal.
+- **ONI**, the Oceanic Niño Index, is the three-month mean of that plain anomaly. NOAA measures it against 30-year base periods that move every five years.
+- **RONI**, the Relative Oceanic Niño Index, takes the mean anomaly of the tropics (20°N–20°S) away from the Niño 3.4 anomaly, against 1991–2020. The difference is rescaled to the variance of the original index, and averaged over three months.
+
+Both cards show RONI. The script averages three months of NOAA's monthly relative values, which gives NOAA's published RONI. The tropical ocean warms along with the rest of the globe. The plain anomaly adds this background warming to the signal of El Niño, while wind and rain respond to the contrast with the rest of the tropics. NOAA has used RONI as its official measure since February 2026. The gap is large at present: for September to November 2026 NOAA gives +2.7 °C for ONI and +2.2 °C for RONI. News reports may quote either. In `enso-story.json` RONI has the key `nino34`, which stays because installed cards read it.
 
 **Phase and class.** El Niño starts at +0.5 °C and La Niña at −0.5 °C. The classes are weak from 0.5, moderate from 1, strong from 1.5 and very strong from 2 °C. Phase and class follow the value as shown, with one decimal.
 
-**The grey range** spans the three strongest earlier events of the same kind since 1979, at the same months of their own year. An event runs from June to May and carries the year in which it began. Its rank is its highest three-month mean of the relative index. During an El Niño the range shows El Niños, and during a La Niña it shows La Niñas.
+**The grey range** spans the three strongest earlier events of the same kind since 1979, at the same months of their own year. An event runs from June to May and carries the year in which it began. Its rank is its highest RONI. During an El Niño the range shows El Niños, and during a La Niña it shows La Niñas.
 
-**The outlook** is NOAA's official outlook of the relative index. The dots are its median and the band its 5–95% range.
+**The outlook** is NOAA's official outlook of RONI. The dots are its median and the band its 5–95% range.
 
-**The dots at the left** are filled when a step is at least one standard deviation of 1991–2020 away from normal. Niño 3.4 counts from 0.5 °C.
+**The dots at the left** are filled when a step is at least one standard deviation of 1991–2020 away from normal. RONI counts from 0.5 °C.
 
 **Globe.** The air temperature is ERA5's difference from the mean of 1991–2020 for the same calendar month, which takes the seasons out. ECMWF's offset to 1850–1900 is not used for this step. It changes with the season, from 0.96 °C in January to 0.80 °C in July, while human-caused warming is given for whole years. The human-caused warming of each month is interpolated between annual values and continues from the last year at the pace of the last ten. The mean of 1991–2020 is set to zero. Measuring from a single earlier year would add the state of ENSO in that year.
 
-**The equator** shows the winds of three boxes (135°E–180°, 175°W–140°W, 135°W–120°W) and the relative sea surface of the regions Niño 4, 3.4, 3 and 1+2. The regions come from NOAA's OISST v2.1 and the index from ERSSTv6, so their values for Niño 3.4 can differ slightly.
+**The equator** shows the winds of three boxes (135°E–180°, 175°W–140°W, 135°W–120°W) and the relative sea surface of the regions Niño 4, 3.4, 3 and 1+2. The regions come from NOAA's OISST v2.1 and RONI from ERSSTv6, so the value of the region Niño 3.4 can differ slightly from RONI.
 
 ## What was left out
 
 - **Values of one and ten years ago.** Single points carry the weather and the ENSO state of their time. Means over ten years serve the comparison.
 - **The hottest day on land and marine heatwave days.** Both swing strongly from year to year.
 - **Radiative forcing.** It moves closely with the greenhouse gases that the table already shows.
-- **The plain Niño 3.4 anomaly**, for the reason given above.
+- **ONI and the plain Niño 3.4 anomaly**, for the reason given above. They suit questions about the heat of the water itself, such as coral bleaching.
 
 ## Limits
 
@@ -79,6 +85,7 @@
 - ERA5 starts in 1940. Its change since 1850–1900 rests on an offset from other datasets.
 - Human-caused warming has a likely range of 1.1–1.7 °C for 2025.
 - The globe step holds every influence apart from human-caused warming. ENSO is the largest from year to year. Volcanic eruptions also count, such as El Chichón in 1982.
+- ENSO also moves the mean of the tropics. RONI therefore takes out a part of the ENSO signal along with the background warming, and the rescaling makes up for the lost variance.
 - The reanalysis behind NOAA's wind index changed on 18 March 2026. The wind agrees with pressure, rain clouds and sea surface across that date. A small step in the series remains possible.
 - Annual indicators are published in the course of the following year. The card gives the year of each value.
 

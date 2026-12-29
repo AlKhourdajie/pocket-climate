@@ -49,6 +49,7 @@ class DrawContext {
 const SYMBOLS = {
   "info.circle": '<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   "arrow.clockwise": '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L20 9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  "square.and.arrow.up": '<path d="M12 15V3M8 6.5L12 3l4 3.5M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   "xmark": '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
 class DateFormatter { useNoDateStyle() {} useShortTimeStyle() {} string() { return "07:41"; } }

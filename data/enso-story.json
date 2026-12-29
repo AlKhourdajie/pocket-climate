@@ -42,7 +42,7 @@
    "la_nina_peaks": [-1.01333, -0.51667, -0.89667]
   },
   "nino34": {
-   "name": "Niño 3.4",
+   "name": "RONI",
    "unit": "°C",
    "el_nino_side": 1,
    "source": "NOAA CPC",

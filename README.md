@@ -11,7 +11,7 @@ Two free cards on the state of the climate, for the Home Screen of the iPhone an
 Both update every day from the data of ECMWF and the Copernicus Climate Change Service, NOAA, NSIDC, the Indicators of Global Climate Change and other providers. [CREDITS.md](CREDITS.md) names every source and [METHODS.md](METHODS.md) describes every number.
 
 <p align="center">
-  <img src="pictures/climate-daily-extra-large.png" width="338" alt="Climate Daily in the extra large size, 14 December 2026: global air temperature 1.70 °C above 1850–1900, a record for the date, with the last 12 months as a line and a table of heat, water, ice and gases">
+  <img src="pictures/climate-daily-extra-large.png" width="338" alt="Climate Daily in the extra large size, 27 December 2026: global air temperature 2.05 °C above 1850–1900, a record for the date, with the last 12 months as a line and a table of heat, water, ice and gases">
   &nbsp;
   <img src="pictures/enso-story-extra-large.png" width="338" alt="ENSO Story in the extra large size, September to November 2026: a very strong El Niño at plus 2.2 °C, with the wind and sea surface along the equator and six steps from the trade winds to the globe">
 </p>
@@ -93,7 +93,7 @@ Keep the design, the words, every size, the Lock Screen, the tabs behind the i a
 |---|---|---|---|
 | Small | Headline and the last 12 months | Headline, class and outlook | |
 | Medium | The same, with the range of the year, human-caused warming, ENSO and CO₂ | The same, with the latest value of each step | |
-| Large | Headline, chart and seven quantities. The i opens the explanations | Headline and five steps. The i opens the explanations | |
+| Large | Headline, chart and seven quantities. The i opens the explanations, and the share button a draft post | Headline and five steps. The i opens the explanations | |
 | Extra large | The whole table of 14 quantities | The equator and all six steps | iOS 27, or iPadOS 27 with the Scriptable edition |
 | Extra large on an iPad, landscape | Scriptable edition | Both editions | |
 | Lock Screen | Rectangle, circle and top line | Rectangle, circle and top line | |
@@ -111,7 +111,7 @@ For the Lock Screen, touch and hold it, tap **Customise**, choose the Lock Scree
   <img src="pictures/enso-story-large.png" width="338" alt="ENSO Story, large">
 </p>
 
-The pictures are drawn from the code with the data of 16 December 2026.
+The pictures are drawn from the code with the data of 29 December 2026.
 
 ## How to read them
 
@@ -125,7 +125,11 @@ The i in the large and extra large sizes opens the explanations on the card itse
 Two choices matter for the reading.
 
 - **Comparisons average out noise.** The column Decade gives the mean of the last ten full years less the mean of the ten years before. Every value of ENSO Story is a three-month mean, as in NOAA's official index.
-- **ENSO is measured against the rest of the tropics.** Both cards use NOAA's relative Niño 3.4 index, which takes out the background warming of the tropical ocean.
+- **ENSO is measured against the rest of the tropics.** Both cards use RONI, NOAA's Relative Oceanic Niño Index. It takes the mean of the whole tropics away from the anomaly of the Niño 3.4 region, which removes the background warming of the tropical ocean. It reads lower than ONI at present. [METHODS.md](METHODS.md) explains the difference.
+
+## Share the numbers
+
+The share button in the large and extra large sizes of Climate Daily opens a draft post on Bluesky. It holds the main numbers on show, their date and the address of this repository. Nothing is published before you tap Post. A card cannot make a picture of itself, so take a screenshot to add one.
 
 ## How it works
 

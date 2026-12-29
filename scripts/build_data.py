@@ -44,7 +44,7 @@ SOURCES = {
     "co2_daily": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_trend_gl.csv",
     "arctic": NSIDC + "north/daily/data/N_seaice_extent_daily_v4.0.csv",
     "antarctic": NSIDC + "south/daily/data/S_seaice_extent_daily_v4.0.csv",
-    "nino34": CPC + "data/indices/Rnino34.ascii.txt",
+    "roni": CPC + "data/indices/Rnino34.ascii.txt",       # the monthly values of the relative index, whose three-month means are RONI
     "outlook": CPC + "products/analysis_monitoring/enso/roni/outlook/",
     "trade_winds": CPC + "data/indices/cpac850",
     "winds_west": CPC + "data/indices/wpac850",
@@ -72,7 +72,7 @@ PATHWAYS = {"LD": 1.33, "Ren": 1.75, "SP": 1.79}       # CO2 growth of the 2020s
 ROWS = {
     "air": ("Air, 12 months", "°C", "1850–1900", "ERA5, ECMWF and C3S", (0.5, 3)),
     "human_caused": ("Human-caused warming", "°C", "1850–1900", "IGCC, Forster et al. (2026)", (1, 2.5)),
-    "enso": ("ENSO, relative Niño 3.4", "°C", None, "NOAA CPC", (-4, 4)),
+    "enso": ("ENSO (RONI)", "°C", None, "NOAA CPC", (-4, 4)),
     "sea_surface": ("Sea surface, 60°S–60°N", "°C", "1980s", "ERA5, ECMWF and C3S", (0, 2)),
     "ocean_heat": ("Ocean heat", "ZJ", "1971", "IGCC, Forster et al. (2026)", (400, 1500)),
     "sea_level": ("Sea level", "mm", "1901", "IGCC, Forster et al. (2026)", (200, 500)),
@@ -89,11 +89,12 @@ ROWS = {
 COLUMNS = {"value": "the latest value", "decade": "the mean of the last ten full years less the mean of the ten years before",
            "since": "the change since the start of the record, or since 1850–1900"}
 
-# The steps of ENSO Story: name, unit, the sign that stands for El Nino, source, and the plausible range
+# The steps of ENSO Story: name, unit, the sign that stands for El Nino, source, and the plausible range. The key nino34
+# holds RONI. It keeps its name because the cards that people have installed read it
 STEPS = {
     "trade_winds": ("Trade winds", "m/s", -1, "NOAA CPC", (-25, 25)),
     "warm_water": ("Warm water", "°C", 1, "NOAA CPC", (-4, 4)),
-    "nino34": ("Niño 3.4", "°C", 1, "NOAA CPC", (-4, 4)),
+    "nino34": ("RONI", "°C", 1, "NOAA CPC", (-4, 4)),
     "rain_clouds": ("Rain clouds", "W/m²", -1, "NOAA CPC", (-90, 60)),
     "pressure": ("Pressure", "SOI", -1, "NOAA CPC", (-6, 6)),
     "globe": ("Globe", "°C", 1, "ERA5 less human-caused warming (IGCC)", (-1.5, 1.5)),
@@ -280,7 +281,7 @@ def carbon(text, yearly, day):
 
 
 def latest_enso(text):
-    """NOAA's relative index: the mean of the latest three months."""
+    """RONI, NOAA's Relative Oceanic Nino Index: the mean of the latest three months."""
     series = columns(text, 2)
     last = max(series)
     return {"value": between(series, last - 2, last), "since": between(series, last - 2, last), "end": say(last)}
@@ -321,7 +322,7 @@ def climate_daily(get, old, warn):
 
     put("air", lambda: monthly_change(by_month(get("air_monthly"), "anom_1850_1900")))
     put("human_caused", lambda: with_range(yearly_change(by_year(get("human_caused"), "Multi-method mean"))))
-    put("enso", lambda: latest_enso(get("nino34")))
+    put("enso", lambda: latest_enso(get("roni")))
     put("sea_surface", lambda: sea_surface(get("sea_surface")))
     put("ocean_heat", lambda: since_first(by_year(get("ocean_heat"), "ocean_full-depth"), 1971))
     put("sea_level", lambda: since_first(by_year(get("sea_level"), "mean"), 1901))
@@ -396,7 +397,7 @@ def above_human(air, human):
 
 
 def outlook(html, near):
-    """NOAA's official outlook of the relative index: the median and the 5 and 95% values of each season to come.
+    """NOAA's official outlook of RONI: the median and the 5 and 95% values of each season to come.
     near: a month close to the middle of its first season."""
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", html))
     rows = re.findall(r"\b([JFMASOND]{3}) [A-Z][a-z]{2} [A-Z][a-z]{2} [A-Z][a-z]{2}((?: -?\d+(?:\.\d+)?){7})", text)
@@ -465,7 +466,7 @@ def enso_story(get, old, warn):
     out = {k: old.get(k) for k in ("latest", "first", "event", "strongest")}
     nino = None
     try:
-        nino = columns(get("nino34"), 2)
+        nino = columns(get("roni"), 2)
         index = three(nino)
         now = max(index)
         if old.get("latest") and unsay(old["latest"]["centre"]) > now:
@@ -481,7 +482,7 @@ def enso_story(get, old, warn):
             "strongest": {"el_nino": strongest(index, 1, now // 12), "la_nina": strongest(index, -1, now // 12)},
         }
     except Exception as error:
-        warn("nino34", error)
+        warn("roni", error)
     if not out["latest"]:
         return out
     now, first = unsay(out["latest"]["centre"]), unsay(out["first"])

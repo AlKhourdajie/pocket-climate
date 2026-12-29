@@ -29,7 +29,7 @@ const second = (s, font = 13, o = {}) => t(s, font, "regular", { color: GRAY, ..
 const right = (s, width, font, o = {}) => t(s, font, "regular", { width, frameAlign: "trailing", monospacedDigit: true, ...o });
 const icon = (name, label) => Icon(name, { label, font: 17, style: "bold", color: GRAY, width: 32, height: 32, frameAlign: "topTrailing" });
 const again = () => Button({ action: "refresh" }, icon("arrow-clockwise", "Refresh"));
-const tools = open => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8 }, Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
+const tools = (open, post) => (open ? Button({ action: "explain" }, icon("x", "Close")) : HStack({ spacing: 8 }, Link(post, icon("export", "Share these numbers")), Button({ action: "explain", args: { side: "read" } }, icon("info", "How to read it")), again()));
 // The three sides behind the i: how to read the card, what each quantity is, and how it is made
 const tabs = side => HStack({ spacing: 12, height: 32, align: "top" }, [["read", "Read", 36], ["meaning", "Meaning", 62], ["methods", "Methods", 64]].map(([id, word, w]) => {
   const on = id === side, label = VStack({ align: "leading", spacing: 3, width: w + 8, height: 32, frameAlign: "topLeading" }, t(word, 15, on ? "semibold" : "regular", { color: on ? INK : GRAY }), Rectangle({ fill: RUST, width: w, height: 2, hidden: !on }));
@@ -42,7 +42,7 @@ const clock = (ctx, time) => { const [h, m] = new Intl.DateTimeFormat("en-GB", {
 // After a tap on the arrow, until the card next updates by itself: the time of the reading, or offline. Most taps find no new number, so the card says that it has looked
 const looked = (ctx, o = {}) => { const a = ctx.state.tap; return a && a.f === ctx.family ? second(a.ok ? "✓ " + clock(ctx, a.at) : "offline", SMALL, { minScale: 0.7, ...o }) : null; };
 // The title line. sign: what a tap on the arrow found, at the end of the line. room: the width that the icons beside it need. The i has room to spare at its left
-const title = (date, font, sign = null, room = 0) => HStack({ spacing: 0, align: "baseline", height: font + 5, padding: { trailing: sign ? room : 0 } }, t("Climate Daily", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true, padding: { leading: 8 } }), sign && Spacer({ minLength: 8 }), sign);
+const title = (date, font, sign = null, room = 0) => HStack({ spacing: 0, align: "baseline", height: font + 5, padding: { trailing: sign ? room : 0 } }, t("Climate Daily", font, "semibold", { fixedSize: true }), date && second(date, 13, { fixedSize: true, padding: { leading: 8 } }), sign && Spacer({ minLength: 4 }), sign);
 const foot = wide => HStack({ ...WIDE, height: 14 }, fine("© Alaa Al Khourdajie", LEFT), wide && fine("Data: ECMWF, NOAA, NSIDC, IGCC", { fixedSize: true }));
 
 // WORDS
@@ -57,24 +57,28 @@ const rowsOf = (data, ctx) => {
     cells: ["decade", "since"].map(k => { const x = r ? r[k] : null, w = signed(x, n); return { w, color: x == null || w === "0" ? GRAY : x * warm > 0 ? WARM : COOL }; }) }; };
   const E = D.enso, C = D.co2, rise = D.co2_since_2020, plain = n => v => fixed(v, n);
   return {
-    air: row("air", "Air, 12 months", "°C", 2, 1), human: row("human_caused", "Human-caused", "°C", 2, 1), enso: { ...row("enso", "ENSO", "°C", 1, 0, v => signed(v, 1)), tail: E ? phaseOf(E.value) : "–", color: GRAY },
+    air: row("air", "Air, 12 months", "°C", 2, 1), human: row("human_caused", "Human-caused", "°C", 2, 1), enso: { ...row("enso", "ENSO (RONI)", "°C", 1, 0, v => signed(v, 1)), tail: E ? phaseOf(E.value) : "–", color: GRAY },
     top: row("sea_surface", "Sea surface", "°C", 2, 1), heat: row("ocean_heat", "Ocean heat", "ZJ", 0, 1), sea: row("sea_level", "Sea level", "mm", 0, 1), ph: row("ocean_ph", "Ocean pH", "", 2, -1, plain(2)),
     north: row("arctic", "Arctic sea ice", "M km²", 2, -1, plain(1)), south: row("antarctic", "Antarctic sea ice", "M km²", 2, -1, plain(1)), glaciers: row("glaciers", "Glacier loss", "mm", 0, 1), sheets: row("ice_sheets", "Ice sheet loss", "mm", 0, 1),
     co2: { ...row("co2", "CO₂", "ppm", 0, 1, plain(1)), ...(C ? { date: say(dayOf(C.end), DATE) } : {}) }, rise: { name: "CO₂ since 2020", unit: "ppm", v: rise ? signed(rise.value, 0) : "–", tail: rise ? "C1 IMPs to 2030: " + rise.pathways_2020_2030.join("–") : "–", color: GOLD },
     ch4: row("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
 };
+// The address of a new Bluesky post with the numbers on show, under Bluesky's limit of 300 characters. It opens as a draft: nothing is published before the person taps Post
+const postOf = (T, R) => "https://bsky.app/intent/compose?text=" + encodeURIComponent([
+  "Global air temperature on " + say(T.day, FULL_DATE) + ": " + signed(T.now, 2) + " °C above 1850–1900, " + (T.record - T.now < 0.005 ? "a record for the date" : (T.record - T.now).toFixed(2) + " °C off the record for the date"),
+  "Last 12 months: " + R.air.cells[1].w + " °C. Human-caused: " + R.human.cells[1].w + " °C (" + R.human.date + ")", "ENSO (RONI): " + R.enso.v + " °C, " + R.enso.tail, "CO₂: " + R.co2.v + " ppm", HOME].join("\n"));
 // How to read the card: name, words, and true if the large size has room for it
 const readOf = () => [
   ["Headline", "Global air temperature of the latest day, above 1850–1900", true], ["Red line", "The last 12 months"], ["Grey area", "Record for the date since 1940. Red above it is a new record", true],
   ["1.5° and 2°", "Paris Agreement limits, for averages over about 20 years", true], ["Latest", "Newest value and the end of its period. Air, sea surface and sea ice are 12-month means, which removes the seasons"],
   ["Decade", "Mean of the last ten full years less the ten before. Weather and most of ENSO average out", true], ["1850–1900", "Change since then. Brackets mark a later start", true],
   ["Colours", "Red: as expected from rising CO₂. Blue: the opposite", true], ["C1 IMPs", "Three IPCC pathways to 1.5 °C, with CO₂ up by 13–18 ppm from 2020 to 2030", true],
-  ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"],
+  ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"], ["Share", "Opens a draft post on Bluesky with the main numbers on show"],
 ];
 // What each quantity is, whatever its value is now. After Forster et al. 2026, IPCC AR6 WGI (ocean heat, sea level, gases), NSIDC (extent: at least 15% ice) and Copernicus Marine (pH)
 const meaningOf = f => [
-  ["Air", "Surface air worldwide. ENSO still moves a 12-month mean", true], ["Human-caused", "Caused by people. ENSO, sun and volcanoes are left out", true], ["ENSO", "El Niño (+) warms the globe, La Niña (−) cools it", true],
+  ["Air", "Surface air worldwide. ENSO still moves a 12-month mean", true], ["Human-caused", "Caused by people. ENSO, sun and volcanoes are left out", true], ["ENSO (RONI)", "El Niño (+) warms the globe, La Niña (−) cools it. RONI: Niño 3.4 less the tropical mean", true],
   ["Sea surface", "Ocean outside the polar regions"], ["Ocean heat", "About 90% of the excess heat"], ["Sea level", "Rises as seawater warms and expands, land ice melts and less water is stored on land", true],
   ["Ocean pH", "Falls as the ocean takes up CO₂ and becomes more acidic"], [f === "large" ? "Arctic ice" : "Sea ice", "Area with at least 15% ice. Open water absorbs more heat", true],
   ["Glacier loss", "Worldwide, in mm of sea level"], ["Ice sheet loss", "Greenland and Antarctica, in mm of sea level"], ["CO₂", "Main cause of warming. Much of it stays for centuries", true],
@@ -85,12 +89,12 @@ const methodsOf = (data, ctx, f) => {
   const R = data.rows, H = R.human_caused, to = R.air ? ", to " + say(dayOf(R.air.end), { month: "short", year: "numeric" }) : "";
   return [
     ["Air", "ERA5, ECMWF and C3S" + to, true], ["Line and record", "ERA5, ECMWF and C3S, latest day preliminary", true], ["Human-caused", "IGCC" + (H && H.likely_range ? ", likely range " + H.likely_range.join("–") + " °C" : ""), true],
-    ["ENSO", "NOAA, relative Niño 3.4 (RONI), three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
+    ["ENSO (RONI)", "NOAA, Relative Oceanic Niño Index, three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
     [f === "large" ? "Arctic ice" : "Sea ice", "NSIDC, extent, 365-day mean", true], ["Glacier loss", "WGMS and C3S, 9,582 Gt"], ["Ice sheet loss", "IMBIE 2026, 11,309 ± 565 Gt"], ["CO₂", "NOAA, global, season removed. Earlier years: IGCC", true],
     ["C1 IMPs", "LD, Ren and SP of IPCC AR6. Rates: Met Office", true], ["Methane", "IGCC, global mean"], ["IGCC", "Indicators of Global Climate Change, Forster et al. 2026", true],
   ];
 };
-const glue = w => w.replace(/\b(El|La) N/g, "$1 N").replace(/(\d) (°C|ppm|Gt|years)/g, "$1 $2");   // no line ends inside a name or between a number and its unit
+const glue = w => w.replace(/Niño 3/g, "Niño\u00A03").replace(/\b(El|La) N/g, "$1 N").replace(/(\d) (°C|ppm|Gt|years)/g, "$1 $2");   // no line ends inside a name or between a number and its unit
 const info = (data, ctx, f, side) => VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, tabs(side), VStack({ align: "leading", spacing: f === "large" ? 4 : 5, maxWidth: "infinity", margin: { top: 2 } },
   (side === "methods" ? methodsOf(data, ctx, f) : side === "meaning" ? meaningOf(f) : readOf()).filter(m => f !== "large" || m[2]).map(([name, words]) => HStack({ ...WIDE, align: "top" }, t(name, 13, "regular", { width: 104, frameAlign: "leading" }), second(glue(words), 13, { ...LEFT, lineLimit: 4, lineGap: 0 })))),
   Spacer({ minLength: 0 }), f !== "large" && side === "methods" && Link(HOME, HStack({ ...WIDE, height: 32 }, second("All sources, credits and code on GitHub", 13, { ...LEFT, color: GOLD }))));
@@ -152,28 +156,28 @@ widget = {
     const s = ctx.state, data = s.data, f = ctx.family, cw = ctx.width - 40, ch = ctx.height - 40, col = { ...ROOT, align: "leading", spacing: 0 };
     if (!data) return VStack({ ...col, align: "center", spacing: 12 }, Icon("thermometer", { font: 48, style: "duotone", color: INK, fill: RUST }), t(ctx.loadError ? "No data now" : "Getting the data", 15, "semibold"));
     const T = topOf(data.daily), R = rowsOf(data, ctx), date = say(T.day, FULL_DATE), short = say(T.day, DATE), off = T.record - T.now;
-    const hero = size => t(signed(T.now, 2) + "°C", size, "bold", { color: RUST, contentTransition: "numericText", accentable: true, fixedSize: true }), record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record";
+    const hero = (size, o = { fixedSize: true }) => t(signed(T.now, 2) + "°C", size, "bold", { color: RUST, contentTransition: "numericText", accentable: true, ...o }), record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record";
     if (f === "small") return VStack(col, title(null, 15), hero(28), second("Global air, " + short, 13), Spacer({ minLength: 0 }), plot(T, cw, 34, 8, 2), foot());
     if (f === "medium") {
       const left = 106, since = (r, name) => ({ ...r, name, v: r.cells[1].w }), C = data.rows.co2;
       const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), MONTH) : "" }];
       return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(date, 15, looked(ctx), 32), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
-        VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
+        VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28, { width: left, frameAlign: "leading", minScale: 0.8 }), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
         VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), again());
     }
     const side = s.info && s.info.f === f ? s.info.side : null; if (side) return ZStack({ ...ROOT, align: "topTrailing" }, info(data, ctx, f, side), tools(true));
     const over = T.over + (T.over === 1 ? " day" : " days") + " over " + HIGH + "° in " + T.year;
-    const top = [title(date, 17, looked(ctx), 66), HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
+    const post = postOf(T, R), sign = looked(ctx), top = [title(sign ? short : date, 17, sign, 104),HStack({ spacing: 12, height: 48, margin: { top: 4 } }, hero(34), VStack({ align: "leading", spacing: 1 }, second("global air temperature"), second("above 1850–1900"), second(record)))];
     const chart = (ph, font, over, under) => VStack({ align: "leading", spacing: 0, padding: { top: over }, height: ph + over + 20, maxWidth: "infinity", frameAlign: "topLeading" }, plot(T, cw, ph, 10, 1, font, ctx), under), key = [swatch(), fine("Record since 1940", { fixedSize: true, padding: { leading: 5 } })];   // over: room for the words over the chart
     if (f === "large") {
       const cols = [43, 45, 45], rows = [R.air, R.human, R.enso, R.sea, { ...R.north, name: "Arctic ice" }, R.co2, { ...R.rise, name: "Since 2020" }], ph = ch - 22 - 52 - 36 - 18 - rows.length * 18 - 15;
       return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, 13, 16, HStack({ ...WIDE, height: 16, margin: { top: 4 } }, fine(say(T.day - 364, { month: "short", year: "numeric" }), LEFT), key, fine(short, { ...LEFT, frameAlign: "trailing" }))),
-        VStack({ margin: { top: 4 } }, heads(cols)), rows.map(r => line(r, 13, 18, cols)), Spacer({ minLength: 0 }), foot(true)), tools(false));
+        VStack({ margin: { top: 4 } }, heads(cols)), rows.map(r => line(r, 13, 18, cols)), Spacer({ minLength: 0 }), foot(true)), tools(false, post));
     }
     // extra large: the whole table, in four groups: heat of the air, ocean, ice, gases
     const cols = [36, 42, 45], parts = [[R.air, R.human, R.enso], [R.top, R.heat, R.sea, R.ph], [R.north, R.south, R.glaciers, R.sheets], [R.co2, R.rise, R.ch4]], ph = ch - 22 - 52 - 34 - 14 - 22 - 14 * 17 - 4 * 7 - 20;
     return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, top, chart(ph, SMALL, 14, scale(T, cw, 10, ctx)), HStack({ ...WIDE, height: 14 }, key, fine(over, { ...LEFT, frameAlign: "trailing" })),
-      VStack({ margin: { top: 8 } }, heads(cols)), parts.map(p => VStack(WIDE, rule(), p.map(r => line(r, SMALL, 17, cols)))), Spacer({ minLength: 0 }), foot(true)), tools(false));
+      VStack({ margin: { top: 8 } }, heads(cols)), parts.map(p => VStack(WIDE, rule(), p.map(r => line(r, SMALL, 17, cols)))), Spacer({ minLength: 0 }), foot(true)), tools(false, post));
   },
 
   // Lock Screen: iOS takes all colour away

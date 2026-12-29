@@ -125,7 +125,7 @@ class Climate(unittest.TestCase):
         faults = []
 
         def get(name):
-            if name == "nino34":
+            if name == "roni":
                 return "YR MTH ANOM\n2026 9 22.07\n2026 10 22.29\n2026 11 22.09\n"      # far outside the plausible range
             raise OSError("unreachable")
 
@@ -162,7 +162,7 @@ class Enso(unittest.TestCase):
             return (year + (m - 0.5) / 12 - 2006) / 50
 
         texts = {
-            "nino34": "YR MTH ANOM\n" + "".join(f"{y} {m} {2 if y == 2026 else 0}\n" for y, m in months),
+            "roni": "YR MTH ANOM\n" + "".join(f"{y} {m} {2 if y == 2026 else 0}\n" for y, m in months),
             "air_monthly": "date,t2m,clim_1991_2020,anom_1991_2020,offset_1850_1900,anom_1850_1900\n" + "".join(
                 f"{y}-{m:02d}-01,14.0,13.0,{rise(y, m):.6f},{offset[m - 1]},{rise(y, m) + offset[m - 1]:.6f}\n" for y, m in months),
             "human_caused": "time,Multi-method mean\n" + "".join(f"{y}.5,{rise(y, 6.5) + 0.88:.6f}\n" for y in range(1970, 2026)),

@@ -153,14 +153,16 @@ const picture = (parent, image, w, h) => {
   p.imageSize = new Size(w, h);
   return p;
 };
-const button = (parent, name, label, id) => {
+// A button runs the script again with an action, or opens an address
+const button = (parent, name, label, id, address) => {
   const s = row(parent, 32 * k, 26 * k),
     symbol = SFSymbol.named(name);
   s.addSpacer();
   symbol.applyFont(Font.semiboldSystemFont(16));
   const i = picture(s, symbol.image, 17 * k, 17 * k);
   i.tintColor = GRAY;
-  act(s, label, id);
+  if (address) s.url = address;
+  else act(s, label, id);
 };
 // The time of the reading in the phone's 12 or 24 hours, without am or pm, such as 7:41 or 19:41
 const clock = () => {
@@ -172,7 +174,8 @@ const clock = () => {
   f.dateFormat = phone.string(new Date(2000, 0, 1, 13)).includes("13") ? "HH:mm" : "h:mm";
   return f.string(new Date());
 };
-const masthead = (parent, w, date, size, tools) => {
+// post: the address of a post with the numbers on show, for a card that can be shared
+const masthead = (parent, w, date, size, tools, post) => {
   const s = row(parent, w, (tools ? 26 : 20) * k);
   put(s, TITLE, size, INK, "semibold");
   if (date) {
@@ -182,6 +185,7 @@ const masthead = (parent, w, date, size, tools) => {
   s.addSpacer();
   if (tools) {
     if (asked) put(s, online ? "✓ " + clock() : "offline", 11); // most taps find no new number, so the card says that it has looked
+    if (post) button(s, "square.and.arrow.up", "Share these numbers", null, post);
     button(s, "info.circle", "How to read it", "read");
     button(s, "arrow.clockwise", "Refresh", "refresh");
   }
@@ -215,6 +219,7 @@ const tabsOf = (parent, w, side) => {
 const glue = (words) =>
   words
     .replace(/\b(El|La) N/g, "$1\u00A0N")
+    .replace(/Niño 3/g, "Niño\u00A03")
     .replace(/(\d) (°C|ppm|Gt|years|m\b|hPa)/g, "$1\u00A0$2")
     .replace(/(\d)–(\d)/g, "$1\u2060–\u2060$2"); // no line ends inside a name or a range, or between a number and its unit
 const glossary = (parent, w, items, width, gap) => {
@@ -378,7 +383,7 @@ const rowsOf = (D) => {
   return {
     air: make("air", "Air, 12 months", "°C", 2, 1),
     human: make("human_caused", "Human-caused", "°C", 2, 1),
-    enso: { ...make("enso", "ENSO", "°C", 1, 0, (v) => signed(v, 1)), tail: E ? phaseOf(E.value) : "–", color: GRAY },
+    enso: { ...make("enso", "ENSO (RONI)", "°C", 1, 0, (v) => signed(v, 1)), tail: E ? phaseOf(E.value) : "–", color: GRAY },
     top: make("sea_surface", "Sea surface", "°C", 2, 1),
     heat: make("ocean_heat", "Ocean heat", "ZJ", 0, 1),
     sea: make("sea_level", "Sea level", "mm", 0, 1),
@@ -397,6 +402,30 @@ const rowsOf = (D) => {
     },
     ch4: make("methane", "Methane", "ppb", 0, 1, plain(0)),
   };
+};
+// The address of a new Bluesky post with the numbers on show, under Bluesky's limit of 300 characters. It opens as a draft: nothing is published before the person taps Post
+const postOf = (D, R) => {
+  const last = dayOf(D.last),
+    off = D.record_now - D.now;
+  return (
+    "https://bsky.app/intent/compose?text=" +
+    encodeURIComponent(
+      [
+        "Global air temperature on " +
+          sayDay(last) +
+          " " +
+          partsOf(last).y +
+          ": " +
+          signed(D.now, 2) +
+          " °C above 1850–1900, " +
+          (off < 0.005 ? "a record for the date" : off.toFixed(2) + " °C off the record for the date"),
+        "Last 12 months: " + R.air.cells[1][0] + " °C. Human-caused: " + R.human.cells[1][0] + " °C (" + R.human.date + ")",
+        "ENSO (RONI): " + R.enso.v + " °C, " + R.enso.tail,
+        "CO₂: " + R.co2.v + " ppm",
+        HOME,
+      ].join("\n"),
+    )
+  );
 };
 // The widths of the columns: the change of a decade, the change since 1850–1900, and the brackets
 const COLUMNS = [42, 45, 46];
@@ -465,11 +494,12 @@ const read = () => [
   ["Colours", "Red: as expected from rising CO₂. Blue: the opposite", true],
   ["C1 IMPs", "Three IPCC pathways to 1.5 °C, with CO₂ up by 13–18 ppm from 2020 to 2030", true],
   ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"],
+  ["Share", "Opens a draft post on Bluesky with the main numbers on show"],
 ];
 const meaning = (large) => [
   ["Air", "Surface air worldwide. ENSO still moves a 12-month mean", true],
   ["Human-caused", "Caused by people. ENSO, sun and volcanoes are left out", true],
-  ["ENSO", "El Niño (+) warms the globe, La Niña (−) cools it", true],
+  ["ENSO (RONI)", "El Niño (+) warms the globe, La Niña (−) cools it. RONI: Niño 3.4 less the tropical mean", true],
   ["Sea surface", "Ocean outside the polar regions"],
   ["Ocean heat", "About 90% of the excess heat"],
   ["Sea level", "Rises as seawater warms and expands, land ice melts and less water is stored on land", true],
@@ -492,7 +522,7 @@ const methods = (large, D) => [
         : ""),
     true,
   ],
-  ["ENSO", "NOAA, relative Niño 3.4 (RONI), three-month mean", true],
+  ["ENSO (RONI)", "NOAA, Relative Oceanic Niño Index, three-month mean", true],
   ["Sea surface", "ERA5, 60° S–60° N"],
   ["Ocean heat", "IGCC, full depth"],
   ["Sea level", "IGCC, global mean", true],
@@ -683,6 +713,8 @@ const build = (w, family, cw, ch, data, side) => {
         if (i || groups.length > 1) rule(parent, W);
         g.forEach((r) => line(parent, W, r, size, h));
       });
+  const post = postOf(D, R),
+    dated = asked ? sayDay(last) : date; // the time of the reading needs the room of the year
   const top = (parent) => {
     const s = row(parent, W, 50 * k);
     hero(s, 34);
@@ -711,7 +743,7 @@ const build = (w, family, cw, ch, data, side) => {
       room = (n) => ch - (26 + 50 + 15 + 4 + 15 + n * 18 + 14 + 6) * k;
     if (room(7) < 54 * k) rows.pop();
     const h = room(rows.length); // a short screen has a row less
-    masthead(body, cw, date, 17, true);
+    masthead(body, cw, dated, 17, true, post);
     top(body);
     picture(body, chart(D, cw, h, { words: 13 }), cw, h);
     key(body, over);
@@ -722,7 +754,7 @@ const build = (w, family, cw, ch, data, side) => {
     return foot(body, cw, true);
   }
   if (wide) {
-    masthead(body, cw, date, 17, true);
+    masthead(body, cw, dated, 17, true, post);
     const s = body.addStack(),
       h = ch - 42 * k,
       left = column(s, W, h);
@@ -738,7 +770,7 @@ const build = (w, family, cw, ch, data, side) => {
     return foot(body, cw, true);
   }
   const h = ch - (26 + 50 + 15 + 8 + 15 + 14 * 17 + 4 * 7 + 14 + 8) * k;
-  masthead(body, cw, date, 17, true);
+  masthead(body, cw, dated, 17, true, post);
   top(body);
   picture(body, chart(D, cw, h, { words: 11, months: true }), cw, h);
   key(body, over);
