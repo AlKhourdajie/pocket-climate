@@ -4,7 +4,7 @@
 // makes several times a day from the providers' own files. METHODS.md describes each number.
 // Every value is a mean of three months, as in NOAA's official index, so that weather averages out. All steps stand on one time axis and are turned so that up is the El Niño side.
 // Grey: the range of the three strongest earlier events of the same kind since 1979, at the same months, and what came after them.
-const VERSION = "1.3, 30 December 2026";   // README.md lists the versions
+const VERSION = "1.4, 30 December 2026";   // README.md lists the versions
 const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/enso-story.json", HOME = "https://github.com/AlKhourdajie/pocket-climate", VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/views/";
 const BACK = 17, AHEAD = 10, SPAN = BACK + 1 + AHEAD, KS = Array.from({ length: SPAN }, (_, k) => k);   // the months before and after the middle one of the latest three
 
@@ -61,7 +61,7 @@ const full = (r, n, unit) => (!r ? "–" : unit === "SOI" ? "SOI " + signed(r.v,
 // How to read the card: name, words, and true if the large size has room for it
 const readOf = s => [
   ["Order", "Top to bottom: each step follows from the one above", true], ["Values", "Means of three months, as NOAA uses. Weather averages out", true], ["Up, red", "The El Niño side", true], ["Down, blue", "The La Niña side", true],
-  ["Grey", "The three strongest " + (s.past ? NAMES[s.past.sign] + "s since 1979 at the same months, and what followed" : "events since 1979, drawn while an event is on"), true], ["Dotted", "NOAA’s outlook with its 90% range", true], ["Thin line", "Niño 3.4, the plain index, beside RONI for the same months"], ["Upright line", "The latest three months"],
+  ["Grey", "The three strongest " + (s.past ? NAMES[s.past.sign] + "s since 1979 at the same months, and what followed" : "events since 1979, drawn while an event is on"), true], ["Dotted", "NOAA’s outlook with its 90% range", true], ["Niño 3.4", "The plain index of the same sea surface, on the scale of RONI"], ["Upright line", "The latest three months"],
   ["Dots", "Filled when a step is far from normal, hollow when it is near", true], ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true], ["Equator", "Arrows: trade winds weaker (red) or stronger (blue). Area: sea surface less the tropical mean"],
   ["Selection", "One long series for each step, which serves El Niño and La Niña alike"], ["Share", "The arrow out of the box opens a picture of this view, to post, send or save"],
 ];
@@ -93,27 +93,28 @@ const infoOf = (s, f, side, data) => VStack({ align: "leading", spacing: 0, ...F
   f === "extraLarge" && side === "methods" && Link(HOME, HStack({ ...WIDE, height: 32 }, second("All sources, credits and code on GitHub", 13, { ...LEFT, color: GOLD }))));
 
 // DRAWING
-// One step on the time axis. thin: Niño 3.4, the plain index, as a thin line on the scale of RONI. Red and blue: this time, above and below the middle line. Grey: the range of the three events. Dots, only for the sea surface: NOAA's outlook with its 90% range. Upright: the latest three months
-const trace = (s, key, w, h, thin = false, dot = 6) => {
+// One step on the time axis. two: RONI and Niño 3.4 have a panel each, on one scale. Red and blue: this time, above and below the middle line. Grey: the range of the three events. Dots, only for the sea surface: NOAA's outlook with its 90% range. Upright: the latest three months
+const trace = (s, key, w, h, two = false, dot = 6) => {
   const r = (s.steps || {})[key]; if (!r) return Rectangle({ fill: "clear", width: w, height: h });
   const of = name => KS.map(k => r[name][k + s.from - r.from] ?? null), line = of("line"), lo = of("lo"), hi = of("hi"), end = KS.filter(k => line[k] != null).pop(), F = key === "nino34" ? s.far : null, fo = name => KS.map(k => (F && k > end ? F[name][k + s.from - F.from] ?? null : F && k === end ? line[end] : null)), fm = fo("mid"), fl = fo("lo"), fh = fo("hi");
-  const P = thin && key === "nino34" ? plainOf(s) : null, also = KS.map(k => (P ? P.line[k + s.from - P.from] ?? null : null));
+  const mate = two && s.steps[{ nino34: "oni", oni: "nino34" }[key]], O = two && key === "oni" ? s.far : null, also = [...(mate ? ["line", "lo", "hi"].flatMap(name => KS.map(k => mate[name][k + s.from - mate.from])) : []), ...(O ? ["lo", "hi"].flatMap(name => KS.filter(k => k > end).map(k => O[name][k + s.from - O.from])) : [])];   // all that the other panel shows
   const all = [1.5 * r.sd, -1.5 * r.sd, ...line, ...lo, ...hi, ...fl, ...fh, ...also].filter(v => v != null), top = Math.max(...all), span = top - Math.min(...all) || 1, y = v => 0.07 + (top - v) / span * 0.86, x = k => (k + 0.5) / SPAN;
   const area = (a, b, color, opacity) => { const q = KS.filter(k => a[k] != null && b[k] != null); return q.length > 1 && draw([...q.map((k, i) => [i ? "L" : "M", x(k), y(a[k])]), ...[...q].reverse().map(k => ["L", x(k), y(b[k])]), ["Z"]], w, h, { fill: { color, opacity } }); };
   const half = sign => KS.slice(1).flatMap(k => { const a = line[k - 1], b = line[k]; if (a == null || b == null || (a * sign <= 0 && b * sign <= 0)) return []; const cut = [x(k - 1) + a / (a - b) / SPAN, y(0)]; return [["M", ...(a * sign < 0 ? cut : [x(k - 1), y(a)])], ["L", ...(b * sign < 0 ? cut : [x(k), y(b)])]]; });
   const pen = (d, stroke, o) => d.length > 1 && draw(d, w, h, { stroke, lineWidth: 2, lineCap: "round", ...o }), ahead = KS.filter(k => fm[k] != null), hue = line[end] < 0 ? COOL : WARM;
-  return ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", label: STEPS.find(q => q[0] === key)[1] + " over 28 months" }, area(hi, lo, INK, 0.2), area(fh, fl, hue, 0.3),
+  return ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", label: [...STEPS, ONI].find(q => q[0] === key)[1] + " over 28 months" }, area(hi, lo, INK, 0.2), area(fh, fl, hue, 0.3),
     draw([["M", 0, y(0)], ["L", 1, y(0)]], w, h, { stroke: { color: INK, opacity: 0.35 }, lineWidth: 1 }), draw([["M", x(BACK), 0], ["L", x(BACK), 1]], w, h, { stroke: { color: INK, opacity: 0.35 }, lineWidth: 1 }),
-    pen(KS.filter(k => also[k] != null).map((k, i) => [i ? "L" : "M", x(k), y(also[k])]), { color: INK, opacity: 0.8 }, { lineWidth: 1 }), pen(ahead.map((k, i) => [i ? "L" : "M", x(k), y(fm[k])]), hue, { dash: [0.5, 4] }), pen(half(-1), COOL), pen(half(1), RUST, { accentable: true }),
+    pen(ahead.map((k, i) => [i ? "L" : "M", x(k), y(fm[k])]), hue, { dash: [0.5, 4] }), pen(half(-1), COOL), pen(half(1), RUST, { accentable: true }),
     end != null && Circle({ fill: line[end] < 0 ? COOL : RUST, width: dot, height: dot, offset: { x: x(end) * w - dot / 2, y: y(line[end]) * h - dot / 2 } }));
 };
 // The line of dots at the left joins the steps in their order. WORDS: the width of the dots and the words of a step
 const WORDS = 124;
-const lamp = (r, h, last) => ZStack({ align: "topLeading", width: 14, height: h, frameAlign: "topLeading", label: !r ? "No data" : !r.lamp ? "Near normal" : r.lamp > 0 ? "El Niño side" : "La Niña side" },
+// same: a second measure of the step above, so the line passes with no dot of its own
+const lamp = (r, h, last, same) => same ? ZStack({ align: "topLeading", width: 14, height: h, frameAlign: "topLeading", label: "Same step as RONI" }, Rectangle({ fill: { color: INK, opacity: 0.3 }, width: 1, height: h, offset: { x: 3.5, y: 2 } })) : ZStack({ align: "topLeading", width: 14, height: h, frameAlign: "topLeading", label: !r ? "No data" : !r.lamp ? "Near normal" : r.lamp > 0 ? "El Niño side" : "La Niña side" },
   Circle({ ...(!r ? { fill: { color: INK, opacity: 0.2 } } : r.lamp ? { fill: r.lamp > 0 ? RUST : COOL } : { stroke: GRAY, lineWidth: 1.5 }), width: 8, height: 8, offset: { x: 0, y: 4 } }), !last && Rectangle({ fill: { color: INK, opacity: 0.3 }, width: 1, height: h - 12, offset: { x: 3.5, y: 14 } }));
 const pair = (name, r) => HStack({ spacing: 4, align: "baseline" }, second(name, 13), t(full(r, 1, "°C"), 13, "semibold", { monospacedDigit: true }));   // RONI, and the plain index under it
-const strip = (s, [key, name, n, unit], w, h, last, thin) => { const r = (s.steps || {})[key], plain = key === "nino34" && plainOf(s), late = r && r.m !== s.from + BACK;   // late: a source that is a month or more behind says its own months
-  return HStack({ spacing: 0, height: h, align: "top" }, lamp(r, h, last), VStack({ align: "leading", spacing: 3, width: WORDS - 14, height: h, frameAlign: "topLeading" }, plain ? [pair(name, r), pair("Niño 3.4", plain)] : [second(name, 13), HStack({ spacing: 4, align: "baseline" }, t(full(r, n, unit), 13, "semibold", { monospacedDigit: true }), late && fine("to " + month(r.m + 1)))]), trace(s, key, w - WORDS, h, thin)); };
+const strip = (s, [key, name, n, unit], w, h, last, two) => { const r = (s.steps || {})[key], plain = !two && key === "nino34" && plainOf(s), late = r && r.m !== s.from + BACK;   // late: a source that is a month or more behind says its own months
+  return HStack({ spacing: 0, height: h, align: "top" }, lamp(r, h, last, key === "oni"), VStack({ align: "leading", spacing: 3, width: WORDS - 14, height: h, frameAlign: "topLeading" }, plain ? [pair(name, r), pair("Niño 3.4", plain)] : [second(name, 13), HStack({ spacing: 4, align: "baseline" }, t(full(r, n, unit), 13, "semibold", { monospacedDigit: true }), late && fine("to " + month(r.m + 1)))]), trace(s, key, w - WORDS, h, two)); };
 // Under the traces: the key of the grey range, and the years
 const axis = (s, w) => { const jan = KS.filter(k => (s.from + k) % 12 === 0), pw = w - WORDS;
   return HStack({ spacing: 0, height: 17, align: "top" }, HStack({ spacing: 5, width: WORDS, height: 17, frameAlign: "leading" }, s.past && [Capsule({ fill: { color: INK, opacity: 0.3 }, width: 9, height: 8 }), fine(s.past.years.join(", "))]),
@@ -163,16 +164,16 @@ widget = {
         VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28), second(kind, 13, { minScale: 0.85 }), plain && pair("Niño 3.4", plain), Spacer({ minLength: 0 }), trace(s, "nino34", left, plain ? 28 : 42)),
         VStack(WIDE, rows.map(([key, name, n, unit], i) => { const r = (s.steps || {})[key]; return HStack({ ...WIDE, height: 19 }, lamp(r, 19, i === rows.length - 1), second(name, 13, LEFT), t(full(r, n, unit), 13, "semibold", { monospacedDigit: true, fixedSize: true })); }))), foot(true, looked(ctx))), HStack({ spacing: 8, align: "top" }, share(data, "medium"), again()));
     }
-    const side = at && at.f === f ? at.side : null, wide = f === "extraWide", w = wide ? (cw - 32) / 2 : cw, list = STEPS.filter(q => f !== "large" || q[4]);
+    const side = at && at.f === f ? at.side : null, wide = f === "extraWide", w = wide ? (cw - 32) / 2 : cw, two = f !== "large" && !!plainOf(s), list = STEPS.filter(q => f !== "large" || q[4]).flatMap(q => (two && q[0] === "nino34" ? [q, ["oni", "Niño 3.4", 1, "°C"]] : [q]));
     // the first season of the outlook in another phase than now, else its last one
     const F = s.far, ks = F ? F.mid.map((_, i) => F.from + i).filter(k => k > N.k) : [], to = ks.find(k => phase(F.mid[k - F.from]) !== p), next = ks.length ? "NOAA: " + (to ? NAMES[phase(F.mid[to - F.from])].replace("Neutral", "neutral") + " by " + season(to) : (p ? NAMES[p] : "neutral") + " to " + season(ks[ks.length - 1])) : null;
     const head = VStack({ align: "leading", spacing: 4, height: 74 }, title(long, 17), HStack({ spacing: 12, height: 48 }, hero(34), VStack({ align: "leading", spacing: 1, ...LEFT }, t(kind, 15, "semibold"), HStack(WIDE, second("sea surface, RONI", 13, LEFT), !wide && looked(ctx)), next && second(next))));
-    const story = (h, gap) => VStack({ align: "leading", spacing: 0, margin: { top: gap } }, list.map((q, i) => strip(s, q, w, h, i === list.length - 1, f !== "large")), axis(s, w)), open = side && infoOf(s, f, side, data);
+    const story = (h, gap) => VStack({ align: "leading", spacing: 0, margin: { top: gap } }, list.map((q, i) => strip(s, q, w, h, i === list.length - 1, two)), axis(s, w)), open = side && infoOf(s, f, side, data);
     if (wide) return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, HStack({ spacing: 32, align: "top", height: ch - 18 }, VStack({ align: "leading", spacing: 10, width: w, maxHeight: "infinity", frameAlign: "topLeading" }, open || [head, where(s, w, ch - 18 - 74 - 20 - 16 * (tableOf(s, f).length + 1)), eventsOf(s, f, 16, false)]),
-      VStack({ align: "leading", spacing: 0, width: w }, story(Math.floor((ch - 18 - 30 - 17) / 6), 30))), foot(true)), tools(!!side, looked(ctx, { padding: { top: 4 } }), share(data, "ipad")));
+      VStack({ align: "leading", spacing: 0, width: w }, story(Math.floor((ch - 18 - 30 - 17) / list.length), 30))), foot(true)), tools(!!side, looked(ctx, { padding: { top: 4 } }), share(data, "ipad")));
     if (side) return ZStack({ ...ROOT, align: "topTrailing" }, open, tools(true));
     if (f === "large") return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, story(Math.floor((ch - 74 - 6 - 17 - 16) / 5), 6), Spacer({ minLength: 0 }), foot(true)), tools(false, null, share(data, "large")));
-    return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, VStack({ margin: { top: 8 } }, where(s, w, 96)), story(Math.floor((ch - 74 - 8 - 96 - 10 - 17 - 14) / 6), 10), Spacer({ minLength: 0 }), foot(true)), tools(false, null, share(data, "extra-large")));
+    return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, head, VStack({ margin: { top: 8 } }, where(s, w, 96)), story(Math.floor((ch - 74 - 8 - 96 - 10 - 17 - 14) / list.length), 10), Spacer({ minLength: 0 }), foot(true)), tools(false, null, share(data, "extra-large")));
   },
   extraWide: ctx => widget.render(ctx),
 

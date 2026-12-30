@@ -44,7 +44,7 @@ class Files(unittest.TestCase):
             for path in (f"scriptable/{script}.js", f"claude/{card}/widget.js"):
                 self.assertEqual(re.search(r'const VERSION = "([^"]+)"', text(path))[1], f"{row[1]}, {row[2]}", path)
             self.assertIn(f"\n| {row[1]} | {row[2]} | ", text("README.md"))
-            self.assertIn(f"## Version {row[1]}, {row[2]}\n", text("CHANGELOG.md"))
+            self.assertRegex(text("CHANGELOG.md"), rf"\n## Version {re.escape(row[1])}(?: of {script})?, {row[2]}\n")
 
     def test_every_view_to_share_has_its_picture(self):
         folder = re.search(r'"views": "([^"]+)"', text("data/enso-story.json"))

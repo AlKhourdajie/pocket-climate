@@ -6,7 +6,7 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
-const VERSION = "1.3, 30 December 2026", // README.md lists the versions
+const VERSION = "1.4, 30 December 2026", // README.md lists the versions
   FILE = "enso-story.json",
   TITLE = "ENSO Story",
   FOOT = "Data: NOAA, ECMWF, IGCC",
@@ -437,7 +437,7 @@ const read = (s) => [
     true,
   ],
   ["Dotted", "NOAA’s outlook with its 90% range", true],
-  ["Thin line", "Niño 3.4, the plain index, beside RONI for the same months"],
+  ["Niño 3.4", "The plain index of the same sea surface, on the scale of RONI"],
   ["Upright line", "The latest three months"],
   ["Dots", "Filled when a step is far from normal, hollow when it is near", true],
   ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true],
@@ -508,7 +508,8 @@ const pair = (parent, name, r) => {
 
 // DRAWING
 // One step on the time axis, from y0 down. Red and blue: this time, above and below the middle line. Grey: the range of the three events. Dots, only for the sea surface: NOAA's outlook with its 90% range
-const trace = (c, s, key, y0, w, h, thin) => {
+// two: RONI and Niño 3.4 have a panel each, on one scale
+const trace = (c, s, key, y0, w, h, two) => {
   const r = s.steps[key];
   if (!r) return;
   const of = (a) => KS.map((i) => a[i + s.from - r.from] ?? null),
@@ -522,8 +523,12 @@ const trace = (c, s, key, y0, w, h, thin) => {
     mid = ahead("mid"),
     low = ahead("lo"),
     high = ahead("hi"),
-    P = thin && key === "nino34" ? plainOf(s) : null, // Niño 3.4, the plain index, as a thin line on the scale of RONI
-    also = KS.map((i) => (P ? (P.line[i + s.from - P.from] ?? null) : null));
+    mate = two && s.steps[{ nino34: "oni", oni: "nino34" }[key]],
+    O = two && key === "oni" ? s.far : null,
+    also = [
+      ...(mate ? ["line", "lo", "hi"].flatMap((n) => KS.map((i) => mate[n][i + s.from - mate.from] ?? null)) : []),
+      ...(O ? ["lo", "hi"].flatMap((n) => KS.filter((i) => i > end).map((i) => O[n][i + s.from - O.from] ?? null)) : []),
+    ]; // all that the other panel shows
   const all = [1.5 * r.sd, -1.5 * r.sd, ...line, ...lo, ...hi, ...low, ...high, ...also].filter((v) => v != null),
     top = Math.max(...all),
     span = top - Math.min(...all) || 1,
@@ -537,8 +542,6 @@ const trace = (c, s, key, y0, w, h, thin) => {
   range(hi, lo, hue("#F5F1E8", 0.2));
   range(high, low, hue(warm ? "#F0957A" : "#7CC4CF", 0.3));
   bar(c, 0, y(0) - 0.5, w, 1, hue("#F5F1E8", 0.35));
-  const beside = KS.filter((i) => also[i] != null).map((i) => [x(i), y(also[i])]);
-  if (beside.length > 1) stroke(c, beside, k, hue("#F5F1E8", 0.8));
   const points = KS.filter((i) => mid[i] != null).map((i) => [x(i), y(mid[i])]);
   let left = 0;
   for (let i = 1; i < points.length; i++) {
@@ -566,10 +569,10 @@ const trace = (c, s, key, y0, w, h, thin) => {
   if (end != null) disc(c, x(end), y(line[end]), 6 * k, warm ? RUST : COOL);
 };
 // All steps under each other with an upright line at the latest three months, and the years at the foot
-const traces = (s, list, w, h, axis, thin) => {
+const traces = (s, list, w, h, axis, two) => {
   const c = canvas(w, list.length * h + (axis ? 17 * k : 0)),
     at = ((BACK + 0.5) / SPAN) * w;
-  list.forEach(([key], i) => trace(c, s, key, i * h, w, h, thin));
+  list.forEach(([key], i) => trace(c, s, key, i * h, w, h, two));
   bar(c, at - 0.5, 0, 1, list.length * h, hue("#F5F1E8", 0.35));
   if (axis)
     for (const i of KS)
@@ -586,6 +589,7 @@ const lamps = (s, list, h) => {
   list.forEach(([key], i) => {
     const r = s.steps[key],
       y = i * h + 8 * k;
+    if (key === "oni") return bar(c, 3.5 * k, y - 6 * k, 1, h, hue("#F5F1E8", 0.3)); // a second measure of the step above, with no dot of its own
     if (i < list.length - 1) bar(c, 3.5 * k, y + 6 * k, 1, h - 12 * k, hue("#F5F1E8", 0.3));
     if (r && !r.lamp) {
       c.setStrokeColor(GRAY);
@@ -694,8 +698,11 @@ const build = (w, family, cw, ch, data, side) => {
     large = family === "large",
     wide = family === "extraLarge",
     body = column(w, cw, ch),
-    list = STEPS.filter((q) => !large || q[4]),
     plain = plainOf(s),
+    two = !large && !!plain,
+    list = STEPS.filter((q) => !large || q[4]).flatMap((q) =>
+      two && q[0] === "nino34" ? [q, ["oni", "Niño 3.4", 1, "°C"]] : [q],
+    ),
     // The picture of a view, drawn with the same data. The repository keeps each one. No pictures yet for new data: no share
     share = (view) => (data.views ? VIEWS + data.views + "/" + view + ".png" : null);
   const hero = (parent, size) => put(parent, signed(N.v, 1) + "°C", size, p < 0 ? COOL : p > 0 ? RUST : INK, "bold"),
@@ -819,7 +826,7 @@ const build = (w, family, cw, ch, data, side) => {
     for (const [key, name, digits, unit] of list) {
       const a = column(c, words, h),
         r = s.steps[key];
-      if (key === "nino34" && plain) {
+      if (key === "nino34" && plain && !two) {
         pair(a, name, r);
         a.addSpacer(2 * k);
         pair(a, "Niño 3.4", plain);
@@ -836,7 +843,7 @@ const build = (w, family, cw, ch, data, side) => {
       }
       a.addSpacer();
     } // a source that is a month behind says so
-    picture(q, traces(s, list, T, h, false, !large), T, n * h);
+    picture(q, traces(s, list, T, h, false, two), T, n * h);
     const foot = parent.addStack(),
       key = row(foot, 14 * k + words, 17 * k);
     if (s.past) {
@@ -864,7 +871,7 @@ const build = (w, family, cw, ch, data, side) => {
     where(left, W, h - (50 + (tableOf(s).length + 1) * 16 + 8) * k);
     left.addSpacer();
     events(left, W, s, false, 16, false);
-    story(right, W, (h - 18 * k) / 6);
+    story(right, W, (h - 18 * k) / list.length);
     body.addSpacer();
     return foot(body, cw, true);
   }
@@ -874,7 +881,7 @@ const build = (w, family, cw, ch, data, side) => {
   else {
     where(body, cw, 98 * k);
     body.addSpacer(8 * k);
-    story(body, cw, (ch - (26 + 50 + 6 + 98 + 8 + 17 + 14 + 6) * k) / 6);
+    story(body, cw, (ch - (26 + 50 + 6 + 98 + 8 + 17 + 14 + 6) * k) / list.length);
   }
   body.addSpacer();
   foot(body, cw, true);
