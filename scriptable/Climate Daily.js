@@ -6,7 +6,7 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
-const VERSION = "1.3, 30 December 2026", // README.md lists the versions
+const VERSION = "1.4, 30 December 2026", // README.md lists the versions
   FILE = "climate-daily.json",
   TITLE = "Climate Daily",
   FOOT = "Data: ECMWF, NOAA, NSIDC, IGCC",
@@ -465,6 +465,7 @@ const read = () => [
   ["Headline", "Global air temperature of the latest day, above 1850–1900", true],
   ["Red line", "The last 12 months"],
   ["Grey area", "Record for the date since 1940. Red above it is a new record", true],
+  ["Why 1940", "Daily data start then. No earlier month passed +0.9 °C", true],
   ["1.5° and 2°", "Paris Agreement limits, for averages over about 20 years", true],
   [
     "Latest",
@@ -473,7 +474,7 @@ const read = () => [
   ["Decade", "Mean of the last ten full years less the ten before. Weather and most of ENSO average out", true],
   ["1850–1900", "Change since then. Brackets mark a later start", true],
   ["Colours", "Red: as expected from rising CO₂. Blue: the opposite", true],
-  ["C1 IMPs", "Three IPCC pathways to 1.5 °C, with CO₂ up by 13–18 ppm from 2020 to 2030", true],
+  ["C1 IMPs", "Three IPCC 1.5 °C pathways: CO₂ +13–18 ppm, 2020–2030", true],
   ["Selection", "Heat, water, ice and gases. Values that swing from year to year are left out"],
   ["Share", "Opens a picture of this view to send or save"],
 ];
@@ -633,7 +634,7 @@ const build = (w, family, cw, ch, data, side) => {
       tall = family === "extraLargePortrait",
       items = { read, meaning, methods }[side](large, data.rows).filter((q) => !large || q[2]);
     tabsOf(body, cw, side);
-    glossary(body, cw, items, 104, large ? 3 : tall ? 5 : 1);
+    glossary(body, cw, items, 104, large ? 2 : tall ? 4 : 1);
     body.addSpacer();
     if (tall) {
       const s = row(body, cw, 20 * k);

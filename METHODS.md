@@ -82,7 +82,8 @@ Both cards use RONI for the headline, the phase and the class. ENSO Story shows 
 ## Limits
 
 - Ten-year means keep some natural variability. In December 2026 the decade column gave +0.38 °C for air temperature and +0.26 °C for human-caused warming.
-- ERA5 starts in 1940. Its change since 1850–1900 rests on an offset from other datasets.
+- The daily record starts in 1940, because ERA5 does. Series back to 1850 are monthly and have no value for a date. Earlier years would hardly change the record. The warmest month before 1940, December 1939, was 0.9 °C above the mean of the Decembers of 1850–1900 in [NOAA's monthly series](https://github.com/datasets/global-temp). The lowest daily record between December 2025 and December 2026 is 1.35 °C. A reanalysis from 1806 to 2015 exists, [20CRv3](https://psl.noaa.gov/data/20thC_Rean/). It takes in surface pressure alone, and an offset to ERA5 could create or hide records.
+- The change of ERA5 since 1850–1900 rests on an offset from other datasets.
 - Human-caused warming has a likely range of 1.1–1.7 °C for 2025.
 - The globe step holds every influence apart from human-caused warming. ENSO is the largest from year to year. Volcanic eruptions also count, such as El Chichón in 1982.
 - ENSO also moves the mean of the tropics. RONI therefore takes out a part of the ENSO signal along with the background warming, and the rescaling makes up for the lost variance.

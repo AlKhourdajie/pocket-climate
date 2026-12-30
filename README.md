@@ -137,7 +137,7 @@ Share the picture itself where you can. An address of ENSO Story keeps showing t
 
 | Card | Latest version | Date |
 |---|---|---|
-| Climate Daily | **1.3** | 30 December 2026 |
+| Climate Daily | **1.4** | 30 December 2026 |
 | ENSO Story | **1.4** | 30 December 2026 |
 
 To check yours, tap the i on the large or extra large size, then **Methods**. The last row gives the version. The preview in the Scriptable app names it too. A card without that row is older than 1.3.
@@ -146,7 +146,7 @@ The numbers update by themselves. A new design needs the new code: copy the scri
 
 | Version | Date | Climate Daily | ENSO Story |
 |---|---|---|---|
-| 1.4 | 30 December 2026 | No change | RONI and Niño 3.4 have a graph each in the extra large size, on one scale |
+| 1.4 | 30 December 2026 | The side Read says why the daily record starts in 1940 | RONI and Niño 3.4 have a graph each in the extra large size, on one scale |
 | 1.3 | 30 December 2026 | More room for the graphs, version number under Methods | Niño 3.4 as a thin line beside RONI in the extra large size, more room for the graphs, version number under Methods |
 | 1.2 | 29 December 2026 | ENSO index named RONI, share button, headline of the medium size keeps to its column | Index named RONI, Niño 3.4 (ONI) beside it, share button |
 | 1.1 | 17 December 2026 | Time of the reading after a refresh, ocean pH for 2025, dates in the UK style | Time of the reading after a refresh, dates in the UK style |

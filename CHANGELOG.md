@@ -2,9 +2,10 @@
 
 The changes to the cards since the first release, newest first. The daily updates of the data are not listed. The version numbers belong to the cards.
 
-## Version 1.4 of ENSO Story, 30 December 2026
+## Version 1.4, 30 December 2026
 
-- RONI and Niño 3.4 have a graph each in the extra large size, in place of the thin line. Both graphs have the same scale, and each has the grey range of its own index in the three earlier events.
+- In ENSO Story, RONI and Niño 3.4 have a graph each in the extra large size, in place of the thin line. Both graphs have the same scale, and each has the grey range of its own index in the three earlier events.
+- The side Read of Climate Daily says why the daily record starts in 1940.
 
 ## Version 1.3, 30 December 2026
 
