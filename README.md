@@ -133,6 +133,26 @@ The share button opens a picture of the view on the card, in the browser. There 
 
 Share the picture itself where you can. An address of ENSO Story keeps showing the same data after the card has moved on, and one of Climate Daily does so for about a month. The pictures are in [views](views) and on the branch [daily-views](https://github.com/AlKhourdajie/pocket-climate/tree/daily-views).
 
+## Versions
+
+| Card | Latest version | Date |
+|---|---|---|
+| Climate Daily | **1.3** | 30 December 2026 |
+| ENSO Story | **1.3** | 30 December 2026 |
+
+To check yours, tap the i on the large or extra large size, then **Methods**. The last row gives the version. The preview in the Scriptable app names it too. A card without that row is older than 1.3.
+
+The numbers update by themselves. A new design needs the new code: copy the script again in the Scriptable edition, or paste the prompt again in the Claude edition.
+
+| Version | Date | Climate Daily | ENSO Story |
+|---|---|---|---|
+| 1.3 | 30 December 2026 | More room for the graphs, version number under Methods | Niño 3.4 as a thin line beside RONI in the extra large size, more room for the graphs, version number under Methods |
+| 1.2 | 29 December 2026 | ENSO index named RONI, share button, headline of the medium size keeps to its column | Index named RONI, Niño 3.4 (ONI) beside it, share button |
+| 1.1 | 17 December 2026 | Time of the reading after a refresh, ocean pH for 2025, dates in the UK style | Time of the reading after a refresh, dates in the UK style |
+| 1.0 | 16 December 2026 | First release | First release |
+
+[CHANGELOG.md](CHANGELOG.md) has the details.
+
 ## How it works
 
 A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build_data.py) several times a day. The script reads the files of the providers, works out every number, checks it against a plausible range, and saves two small files. The cards read these files.
@@ -145,8 +165,6 @@ A [GitHub Action](.github/workflows/data.yml) runs [build_data.py](scripts/build
 When the data change, [draw_views.py](scripts/draw_views.py) draws the pictures to share.
 
 You are welcome to use these files. Please cite the original providers, as listed in [CREDITS.md](CREDITS.md).
-
-[CHANGELOG.md](CHANGELOG.md) lists the changes to the cards since the first release.
 
 ## Credits
 

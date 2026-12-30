@@ -1,8 +1,14 @@
 # Changes
 
-The changes to the cards since the first release, newest first. The daily updates of the data are not listed.
+The changes to the cards since the first release, newest first. The daily updates of the data are not listed. The version numbers belong to the cards.
 
-## 29 December 2026
+## Version 1.3, 30 December 2026
+
+- ENSO Story shows Niño 3.4, the plain index ONI, as a thin line beside RONI in the extra large size, on the same scale.
+- The line at the foot of both cards stands lower, and the graphs use the room in every size.
+- Both cards give their version under Methods, and README.md lists the versions.
+
+## Version 1.2, 29 December 2026
 
 - The ENSO index has its proper name, RONI, on both cards, in the data files and in METHODS.md. Niño 3.4 now stands only for the region. The numbers were RONI before and stay the same.
 - METHODS.md explains the difference between RONI, ONI and Niño 3.4.
@@ -11,7 +17,7 @@ The changes to the cards since the first release, newest first. The daily update
 - The medium size of ENSO Story names RONI beside its months. The sides Meaning and Methods say what Niño 3.4 and ONI stand for.
 - In the medium size of the Claude edition of Climate Daily, the headline keeps to its column.
 
-## 17 December 2026
+## Version 1.1, 17 December 2026
 
 - A tap on the refresh arrow shows the time of the reading, or offline. The time follows the phone's 12 or 24 hours.
 - The Claude edition writes dates in the UK style, as the Scriptable edition does.
@@ -19,7 +25,7 @@ The changes to the cards since the first release, newest first. The daily update
 - README.md says which systems show the extra large size.
 - The data update runs at six planned times a day.
 
-## 16 December 2026
+## Version 1.0, 16 December 2026
 
 - The DOI [10.5281/zenodo.25289487](https://doi.org/10.5281/zenodo.25289487) stands for all versions.
 - [Version 1.0.0](https://github.com/AlKhourdajie/pocket-climate/releases/tag/v1.0.0), the first release.

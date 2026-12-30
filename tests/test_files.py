@@ -38,6 +38,14 @@ class Files(unittest.TestCase):
             self.assertGreater(len(pairs[0]), 8)
             self.assertEqual(pairs[0] ^ pairs[1], set())
 
+    def test_the_version_of_each_card_is_the_same_everywhere(self):
+        for script, card in (("Climate Daily", "climate-daily"), ("ENSO Story", "enso-story")):
+            row = re.search(rf"^\| {script} \| \*\*([\d.]+)\*\* \| ([^|]+) \|$", text("README.md"), re.M)
+            for path in (f"scriptable/{script}.js", f"claude/{card}/widget.js"):
+                self.assertEqual(re.search(r'const VERSION = "([^"]+)"', text(path))[1], f"{row[1]}, {row[2]}", path)
+            self.assertIn(f"\n| {row[1]} | {row[2]} | ", text("README.md"))
+            self.assertIn(f"## Version {row[1]}, {row[2]}\n", text("CHANGELOG.md"))
+
     def test_every_view_to_share_has_its_picture(self):
         folder = re.search(r'"views": "([^"]+)"', text("data/enso-story.json"))
         drawn = set(re.findall(r'^    "([\w-]+)": "ENSO Story, ', text("scripts/draw_views.py"), re.M))

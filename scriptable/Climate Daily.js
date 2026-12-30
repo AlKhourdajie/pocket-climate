@@ -6,7 +6,8 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
-const FILE = "climate-daily.json",
+const VERSION = "1.3, 30 December 2026", // README.md lists the versions
+  FILE = "climate-daily.json",
   TITLE = "Climate Daily",
   FOOT = "Data: ECMWF, NOAA, NSIDC, IGCC",
   VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/daily-views/climate-daily/";
@@ -307,9 +308,10 @@ const start = async (build, lock) => {
           (family === "small" || family === "medium" ? 16 : 18) *
           (k = Math.min(1.15, family === "small" ? W / 158 : family === "extraLarge" ? W / 712 : W / 342));
       w.backgroundColor = GROUND;
-      w.setPadding(p, p, p, p);
+      const low = p - 6 * k; // the foot stands lower than the sides, which leaves more room above it
+      w.setPadding(p, p, low, p);
       w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
-      if (data) build(w, family, W - 2 * p, H - 2 * p, data, side);
+      if (data) build(w, family, W - 2 * p, H - p - low, data, side);
       else put(w, "No data yet. Connect to the internet and tap.", 13, INK, "regular", 3);
       return w;
     };
@@ -329,7 +331,7 @@ const start = async (build, lock) => {
       ...TABS.map((q) => [q[1], "large", q[0]]),
     ];
   ask.title = TITLE;
-  ask.message = "Preview a size or a side. To use the card, add it to your Home Screen.";
+  ask.message = "Version " + VERSION + ". Preview a size or a side. To use the card, add it to your Home Screen.";
   for (const [name] of sizes) ask.addAction(name);
   ask.addAction("Sources and credits on GitHub");
   ask.addCancelAction("Close");
@@ -513,6 +515,7 @@ const methods = (large, D) => [
   ["C1 IMPs", "LD, Ren and SP of IPCC AR6. Rates: Met Office", true],
   ["Methane", "IGCC, global mean"],
   ["IGCC", "Indicators of Global Climate Change, Forster et al. 2026", true],
+  ["Version", VERSION, true],
 ];
 
 // THE CHART. Red: the last 12 months. Grey, fading down: the record of all earlier years, so red over grey is a new record. Gold: 1.5 degrees. Ivory: 2 degrees. words: the highest and the lowest day of the year in words, months: a scale under the line
@@ -630,7 +633,7 @@ const build = (w, family, cw, ch, data, side) => {
       tall = family === "extraLargePortrait",
       items = { read, meaning, methods }[side](large, data.rows).filter((q) => !large || q[2]);
     tabsOf(body, cw, side);
-    glossary(body, cw, items, 104, large ? 4 : tall ? 5 : 1);
+    glossary(body, cw, items, 104, large ? 3 : tall ? 5 : 1);
     body.addSpacer();
     if (tall) {
       const s = row(body, cw, 20 * k);
@@ -645,7 +648,7 @@ const build = (w, family, cw, ch, data, side) => {
     hero(body, 28);
     put(body, "Global air, " + sayDay(last), 13);
     body.addSpacer();
-    picture(body, chart(D, cw, 36 * k, { step: 8 }), cw, 36 * k);
+    picture(body, chart(D, cw, 42 * k, { step: 8 }), cw, 42 * k);
     body.addSpacer(2 * k);
     return foot(body, cw);
   }
@@ -661,7 +664,7 @@ const build = (w, family, cw, ch, data, side) => {
     hero(left, 28);
     put(left, record, 13);
     left.addSpacer();
-    picture(left, chart(D, part, 34 * k, { step: 8 }), part, 34 * k);
+    picture(left, chart(D, part, 40 * k, { step: 8 }), part, 40 * k);
     const since = (r, name) => ({ ...r, name, v: r.cells[1][0] }),
       five = [
         {

@@ -2,6 +2,7 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the repository
 // makes several times a day from the providers' own files. METHODS.md describes each number. Anomalies are in degrees Celsius, as in the science.
+const VERSION = "1.3, 30 December 2026";   // README.md lists the versions
 const DATA = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/data/climate-daily.json", HOME = "https://github.com/AlKhourdajie/pocket-climate", VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/daily-views/climate-daily/";
 const LIMIT = 1.5, HIGH = 2, STEP = 4;       // the two limits of the Paris Agreement. The line has a point for every fourth day, and one each for the highest and the lowest day
 
@@ -22,7 +23,7 @@ const topOf = D => {
 // LOOK: deep petrol, ivory ink, rust red for the latest year, coral for each change towards warming, aqua for a change away from it, gold for what is about 1.5 degrees, ivory for 2 degrees and the two ends of the year
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" }, WIDE = { spacing: 0, maxWidth: "infinity" };
 const GROUND = "#10232E", INK = "#F5F1E8", GRAY = "#B1BEC5", MUTED = "#8798A1", RUST = "#D2603F", WARM = "#F0957A", COOL = "#7CC4CF", GOLD = "#E6BC62";
-const ROOT = { containerBackground: { linear: [GROUND, GROUND] }, tint: RUST, color: INK, lineGap: 3, padding: 4, ...FULL };
+const ROOT = { containerBackground: { linear: [GROUND, GROUND] }, tint: RUST, color: INK, lineGap: 3, fullBleed: true, padding: { top: 20, horizontal: 20, bottom: 12 }, ...FULL };   // the foot stands lower than the sides, which leaves more room above it
 const SMALL = "caption2";   // iOS's own style for fine print, 11 pt
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const second = (s, font = 13, o = {}) => t(s, font, "regular", { color: GRAY, ...o }), fine = (s, o = {}) => t(s, SMALL, "regular", { color: MUTED, ...o });
@@ -89,11 +90,11 @@ const methodsOf = (data, ctx, f) => {
     ["Air", "ERA5, ECMWF and C3S" + to, true], ["Line and record", "ERA5, ECMWF and C3S, latest day preliminary", true], ["Human-caused", "IGCC" + (H && H.likely_range ? ", likely range " + H.likely_range.join("–") + " °C" : ""), true],
     ["ENSO (RONI)", "NOAA, Relative Oceanic Niño Index, three-month mean", true], ["Sea surface", "ERA5, 60° S–60° N"], ["Ocean heat", "IGCC, full depth"], ["Sea level", "IGCC, global mean", true], ["Ocean pH", "Copernicus Marine, decade from the trend since 1985"],
     [f === "large" ? "Arctic ice" : "Sea ice", "NSIDC, extent, 365-day mean", true], ["Glacier loss", "WGMS and C3S, 9,582 Gt"], ["Ice sheet loss", "IMBIE 2026, 11,309 ± 565 Gt"], ["CO₂", "NOAA, global, season removed. Earlier years: IGCC", true],
-    ["C1 IMPs", "LD, Ren and SP of IPCC AR6. Rates: Met Office", true], ["Methane", "IGCC, global mean"], ["IGCC", "Indicators of Global Climate Change, Forster et al. 2026", true],
+    ["C1 IMPs", "LD, Ren and SP of IPCC AR6. Rates: Met Office", true], ["Methane", "IGCC, global mean"], ["IGCC", "Indicators of Global Climate Change, Forster et al. 2026", true], ["Version", VERSION, true],
   ];
 };
 const glue = w => w.replace(/Niño 3/g, "Niño\u00A03").replace(/\b(El|La) N/g, "$1 N").replace(/(\d) (°C|ppm|Gt|years)/g, "$1 $2");   // no line ends inside a name or between a number and its unit
-const info = (data, ctx, f, side) => VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, tabs(side), VStack({ align: "leading", spacing: f === "large" ? 4 : 5, maxWidth: "infinity", margin: { top: 2 } },
+const info = (data, ctx, f, side) => VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, tabs(side), VStack({ align: "leading", spacing: f === "large" ? 3 : 5, maxWidth: "infinity", margin: { top: 2 } },
   (side === "methods" ? methodsOf(data, ctx, f) : side === "meaning" ? meaningOf(f) : readOf()).filter(m => f !== "large" || m[2]).map(([name, words]) => HStack({ ...WIDE, align: "top" }, t(name, 13, "regular", { width: 104, frameAlign: "leading" }), second(glue(words), 13, { ...LEFT, lineLimit: 4, lineGap: 0 })))),
   Spacer({ minLength: 0 }), f !== "large" && side === "methods" && Link(HOME, HStack({ ...WIDE, height: 32 }, second("All sources, credits and code on GitHub", 13, { ...LEFT, color: GOLD }))));
 
@@ -151,17 +152,17 @@ widget = {
   },
 
   render(ctx) {
-    const s = ctx.state, data = s.data, f = ctx.family, cw = ctx.width - 40, ch = ctx.height - 40, col = { ...ROOT, align: "leading", spacing: 0 };
+    const s = ctx.state, data = s.data, f = ctx.family, cw = ctx.width - 40, ch = ctx.height - 32, col = { ...ROOT, align: "leading", spacing: 0 };
     if (!data) return VStack({ ...col, align: "center", spacing: 12 }, Icon("thermometer", { font: 48, style: "duotone", color: INK, fill: RUST }), t(ctx.loadError ? "No data now" : "Getting the data", 15, "semibold"));
     const T = topOf(data.daily), R = rowsOf(data, ctx), date = say(T.day, FULL_DATE), short = say(T.day, DATE), off = T.record - T.now;
     const hero = (size, o = { fixedSize: true }) => t(signed(T.now, 2) + "°C", size, "bold", { color: RUST, contentTransition: "numericText", accentable: true, ...o }), record = off < 0.005 ? "record for the date" : off.toFixed(2) + "° off the record";
-    if (f === "small") return VStack(col, title(null, 15), hero(28), second("Global air, " + short, 13), Spacer({ minLength: 0 }), plot(T, cw, 34, 8, 2), foot());
+    if (f === "small") return VStack(col, title(null, 15), hero(28), second("Global air, " + short, 13), Spacer({ minLength: 0 }), plot(T, cw, 42, 8, 2), foot());
     if (f === "medium") {
       const left = 106, since = (r, name) => ({ ...r, name, v: r.cells[1].w }), C = data.rows.co2;
       const five = [{ name: "Range", v: T.min.v.toFixed(2) + " to " + T.max.v.toFixed(2), unit: "°C", date: String(T.year) }, since(R.air, "12 months"), since(R.human, "Human-caused"), R.enso, { ...R.co2, date: C ? say(dayOf(C.end), MONTH) : "" }];
       return ZStack({ ...ROOT, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, title(looked(ctx) ? short : date, 15, looked(ctx), 64), HStack({ align: "bottom", spacing: 8, height: ch - 34 },
-        VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28, { width: left, frameAlign: "leading", minScale: 0.8 }), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 34, 8, 2)),
-        VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 17 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), HStack({ spacing: 8 }, share(data, "medium"), again()));
+        VStack({ align: "leading", spacing: 0, width: left, height: ch - 34 }, hero(28, { width: left, frameAlign: "leading", minScale: 0.8 }), second(record, 13, { minScale: 0.8 }), Spacer({ minLength: 0 }), plot(T, left, 42, 8, 2)),
+        VStack(WIDE, five.map(r => HStack({ ...WIDE, height: 19 }, second(r.name, 13, LEFT), t(r.v + " " + r.unit, 13, "semibold", { monospacedDigit: true, fixedSize: true }), right(r.date, 31, SMALL, { color: MUTED }))))), foot(true)), HStack({ spacing: 8 }, share(data, "medium"), again()));
     }
     const side = s.info && s.info.f === f ? s.info.side : null; if (side) return ZStack({ ...ROOT, align: "topTrailing" }, info(data, ctx, f, side), tools(true));
     const over = T.over + (T.over === 1 ? " day" : " days") + " over " + HIGH + "° in " + T.year;

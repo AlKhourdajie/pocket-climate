@@ -6,7 +6,8 @@
 // © 2026 Alaa Al Khourdajie, MIT licence. https://github.com/AlKhourdajie/pocket-climate
 // The data belong to their providers, who are named behind the i and in CREDITS.md. Every number comes from one small file, which the
 // repository makes several times a day from the providers' own files. METHODS.md describes each number.
-const FILE = "enso-story.json",
+const VERSION = "1.3, 30 December 2026", // README.md lists the versions
+  FILE = "enso-story.json",
   TITLE = "ENSO Story",
   FOOT = "Data: NOAA, ECMWF, IGCC",
   VIEWS = "https://raw.githubusercontent.com/AlKhourdajie/pocket-climate/main/views/";
@@ -308,9 +309,10 @@ const start = async (build, lock) => {
           (family === "small" || family === "medium" ? 16 : 18) *
           (k = Math.min(1.15, family === "small" ? W / 158 : family === "extraLarge" ? W / 712 : W / 342));
       w.backgroundColor = GROUND;
-      w.setPadding(p, p, p, p);
+      const low = p - 6 * k; // the foot stands lower than the sides, which leaves more room above it
+      w.setPadding(p, p, low, p);
       w.refreshAfterDate = new Date(Date.now() + 3 * 3600000);
-      if (data) build(w, family, W - 2 * p, H - 2 * p, data, side);
+      if (data) build(w, family, W - 2 * p, H - p - low, data, side);
       else put(w, "No data yet. Connect to the internet and tap.", 13, INK, "regular", 3);
       return w;
     };
@@ -330,7 +332,7 @@ const start = async (build, lock) => {
       ...TABS.map((q) => [q[1], "large", q[0]]),
     ];
   ask.title = TITLE;
-  ask.message = "Preview a size or a side. To use the card, add it to your Home Screen.";
+  ask.message = "Version " + VERSION + ". Preview a size or a side. To use the card, add it to your Home Screen.";
   for (const [name] of sizes) ask.addAction(name);
   ask.addAction("Sources and credits on GitHub");
   ask.addCancelAction("Close");
@@ -435,10 +437,11 @@ const read = (s) => [
     true,
   ],
   ["Dotted", "NOAA’s outlook with its 90% range", true],
+  ["Thin line", "Niño 3.4, the plain index, beside RONI for the same months"],
   ["Upright line", "The latest three months"],
   ["Dots", "Filled when a step is far from normal, hollow when it is near", true],
   ["Strength", "0.5 weak, 1 moderate, 1.5 strong, 2 °C very strong", true],
-  ["Equator", "Arrows: trade winds weaker (red) or stronger (blue) than normal. Area: sea surface of four regions less the tropical mean"],
+  ["Equator", "Arrows: trade winds weaker (red) or stronger (blue). Area: sea surface less the tropical mean"],
   ["Selection", "One long series for each step, which serves El Niño and La Niña alike"],
   ["Share", "The arrow out of the box opens a picture of this view, to post, send or save"],
 ];
@@ -463,9 +466,10 @@ const methods = (s) => [
   ["Rain clouds", "NOAA, outgoing longwave radiation, 170° E–140° W", true],
   ["Pressure", "NOAA, Southern Oscillation Index, two stations"],
   ["Globe", "ERA5 (ECMWF) less human-caused warming (IGCC). Zero: 1991–2020", true],
-  ["Equator", "NOAA, winds of three boxes, relative sea surface of four Niño regions"],
+  ["Equator", "NOAA, winds and relative sea surface"],
   ["Events", "Ranked by the highest RONI since 1979", true],
   ["Dots", "Filled from 1 standard deviation of 1991–2020, RONI from 0.5"],
+  ["Version", VERSION, true],
 ];
 // The numbers of now beside those of the strongest events. During an event: at the same months, then the furthest of each. Else: the furthest of El Niños, then of La Niñas
 const events = (parent, w, s, large, h, both) => {
@@ -504,7 +508,7 @@ const pair = (parent, name, r) => {
 
 // DRAWING
 // One step on the time axis, from y0 down. Red and blue: this time, above and below the middle line. Grey: the range of the three events. Dots, only for the sea surface: NOAA's outlook with its 90% range
-const trace = (c, s, key, y0, w, h) => {
+const trace = (c, s, key, y0, w, h, thin) => {
   const r = s.steps[key];
   if (!r) return;
   const of = (a) => KS.map((i) => a[i + s.from - r.from] ?? null),
@@ -517,8 +521,10 @@ const trace = (c, s, key, y0, w, h) => {
       KS.map((i) => (F && i > end ? (F[name][i + s.from - F.from] ?? null) : F && i === end ? line[end] : null)),
     mid = ahead("mid"),
     low = ahead("lo"),
-    high = ahead("hi");
-  const all = [1.5 * r.sd, -1.5 * r.sd, ...line, ...lo, ...hi, ...low, ...high].filter((v) => v != null),
+    high = ahead("hi"),
+    P = thin && key === "nino34" ? plainOf(s) : null, // Niño 3.4, the plain index, as a thin line on the scale of RONI
+    also = KS.map((i) => (P ? (P.line[i + s.from - P.from] ?? null) : null));
+  const all = [1.5 * r.sd, -1.5 * r.sd, ...line, ...lo, ...hi, ...low, ...high, ...also].filter((v) => v != null),
     top = Math.max(...all),
     span = top - Math.min(...all) || 1,
     x = (i) => ((i + 0.5) / SPAN) * w,
@@ -531,6 +537,8 @@ const trace = (c, s, key, y0, w, h) => {
   range(hi, lo, hue("#F5F1E8", 0.2));
   range(high, low, hue(warm ? "#F0957A" : "#7CC4CF", 0.3));
   bar(c, 0, y(0) - 0.5, w, 1, hue("#F5F1E8", 0.35));
+  const beside = KS.filter((i) => also[i] != null).map((i) => [x(i), y(also[i])]);
+  if (beside.length > 1) stroke(c, beside, k, hue("#F5F1E8", 0.8));
   const points = KS.filter((i) => mid[i] != null).map((i) => [x(i), y(mid[i])]);
   let left = 0;
   for (let i = 1; i < points.length; i++) {
@@ -558,10 +566,10 @@ const trace = (c, s, key, y0, w, h) => {
   if (end != null) disc(c, x(end), y(line[end]), 6 * k, warm ? RUST : COOL);
 };
 // All steps under each other with an upright line at the latest three months, and the years at the foot
-const traces = (s, list, w, h, axis) => {
+const traces = (s, list, w, h, axis, thin) => {
   const c = canvas(w, list.length * h + (axis ? 17 * k : 0)),
     at = ((BACK + 0.5) / SPAN) * w;
-  list.forEach(([key], i) => trace(c, s, key, i * h, w, h));
+  list.forEach(([key], i) => trace(c, s, key, i * h, w, h, thin));
   bar(c, at - 0.5, 0, 1, list.length * h, hue("#F5F1E8", 0.35));
   if (axis)
     for (const i of KS)
@@ -697,7 +705,7 @@ const build = (w, family, cw, ch, data, side) => {
     hero(body, 28);
     put(body, kind, 13);
     body.addSpacer();
-    small(body, cw, 36 * k);
+    small(body, cw, 42 * k);
     body.addSpacer(2 * k);
     return foot(body, cw);
   }
@@ -714,7 +722,7 @@ const build = (w, family, cw, ch, data, side) => {
     put(left, kind, 13);
     if (plain) pair(left, "Niño 3.4", plain);
     left.addSpacer();
-    small(left, part, (plain ? 20 : 34) * k);
+    small(left, part, (plain ? 26 : 40) * k);
     picture(q, lamps(s, five, h / 5), 14 * k, h);
     const right = column(q, rest - 14 * k, h);
     for (const [key, name, n, unit] of five) {
@@ -735,7 +743,7 @@ const build = (w, family, cw, ch, data, side) => {
         cw,
         items(s).filter((q) => !large || q[2]),
         88,
-        large ? 4 : 6,
+        large ? 2 : 5,
       );
     else {
       if (wide) {
@@ -828,7 +836,7 @@ const build = (w, family, cw, ch, data, side) => {
       }
       a.addSpacer();
     } // a source that is a month behind says so
-    picture(q, traces(s, list, T, h), T, n * h);
+    picture(q, traces(s, list, T, h, false, !large), T, n * h);
     const foot = parent.addStack(),
       key = row(foot, 14 * k + words, 17 * k);
     if (s.past) {
