@@ -1,8 +1,8 @@
 {
  "card": "ENSO Story",
  "about": "https://github.com/AlKhourdajie/pocket-climate",
- "made": "2026-12-29T12:49Z",
- "views": "2026-12-29-1249",
+ "made": "2027-01-02T08:27Z",
+ "views": "2027-01-02-0827",
  "latest": {"centre": "2026-10", "value": 2.15},
  "first": "2025-05",
  "event": {"sign": 1, "year": 2026, "compared_with": [1982, 1997, 2015]},
@@ -139,7 +139,7 @@
  "equator": {
   "centre": "2026-10",
   "wind": {"west": -1.9667, "centre": -8.2, "east": -4.5667},
-  "sea_surface": {"nino4": 0.0833, "nino34": 2.2767, "nino3": 3.4133, "nino12": 4.4733},
+  "sea_surface": {"nino4": 0.0767, "nino34": 2.2767, "nino3": 3.42, "nino12": 4.4833},
   "source": "NOAA CPC"
  }
 }
